@@ -7,7 +7,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="responsive.css">
     <link rel="stylesheet" href="animations.css">
     <style>
         .cart-section {
@@ -160,26 +159,6 @@
             font-family: var(--font-secondary);
             margin-bottom: 15px;
         }
-        .promo-code {
-            margin: 20px 0;
-        }
-        .promo-code input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #e0e0e0;
-            border-radius: 5px;
-            margin-bottom: 10px;
-        }
-        .promo-code button {
-            width: 100%;
-            padding: 10px;
-            background: var(--dark-color);
-            color: var(--white);
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: 600;
-        }
         @media screen and (max-width: 992px) {
             .cart-container {
                 grid-template-columns: 1fr;
@@ -200,6 +179,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
     <!-- Navigation -->
@@ -221,11 +201,11 @@
                 </a></li>
                 <li><a href="login.html" class="nav-link" id="authLink">Login</a></li>
             </ul>
-            <div class="hamburger" id="hamburger">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
+            <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+</button>
         </div>
     </nav>
 
@@ -286,8 +266,10 @@
             }
             
             const subtotal = getCartTotal();
-            const delivery = subtotal > 0 ? 0 : 0; // Free delivery 
+            const delivery = subtotal >= 1000 ? 0 : (subtotal > 0 ? 150 : 0);
             const total = subtotal + delivery;
+            const escape = window.escapeHTML || (value => String(value ?? ''));
+            const imageSource = window.safeImageSource || (value => String(value || 'assets/avatar-placeholder.svg'));
             
             container.innerHTML = `
                 <div class="cart-container">
@@ -295,21 +277,21 @@
                         <h3 style="margin-bottom: 20px; font-family: var(--font-secondary);">Cart Items (${cart.length})</h3>
                         ${cart.map((item, index) => `
                             <div class="cart-item">
-                                <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                                <img src="${escape(imageSource(item.image))}" alt="${escape(item.name)}" class="cart-item-image">
                                 <div class="cart-item-details">
-                                    <h4>${item.name}</h4>
-                                    <div class="cart-item-size">Size: ${item.size}</div>
-                                    <div class="cart-item-price">Ksh ${item.price}/=</div>
+                                    <h4>${escape(item.name)}</h4>
+                                    <div class="cart-item-size">Size: ${escape(item.size)}</div>
+                                    <div class="cart-item-price">Ksh ${Number(item.price) || 0}/=</div>
                                 </div>
                                 <div class="quantity-control">
-                                    <button class="qty-btn" onclick="updateQuantity(${index}, -1)">-</button>
-                                    <span class="qty-value">${item.quantity}</span>
-                                    <button class="qty-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                                    <button class="qty-btn" type="button" aria-label="Remove one ${escape(item.name)}" onclick="updateQuantity(${index}, -1)">-</button>
+                                    <span class="qty-value">${Number(item.quantity) || 0}</span>
+                                    <button class="qty-btn" type="button" aria-label="Add one ${escape(item.name)}" onclick="updateQuantity(${index}, 1)">+</button>
                                 </div>
                                 <div class="cart-item-total">
-                                    Ksh ${item.price * item.quantity}/=
+                                    Ksh ${(Number(item.price) || 0) * (Number(item.quantity) || 0)}/=
                                 </div>
-                                <button class="remove-item" onclick="removeFromCart(${index})">
+                                <button class="remove-item" type="button" aria-label="Remove ${escape(item.name)} from cart" onclick="removeFromCart(${index})">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -319,11 +301,6 @@
                     <div class="cart-summary">
                         <h3 class="summary-title">Order Summary</h3>
                         
-                        <div class="promo-code">
-                            <input type="text" placeholder="Enter promo code" id="promoCode">
-                            <button onclick="applyPromoCode()">Apply Code</button>
-                        </div>
-                        
                         <div class="summary-row">
                             <span>Subtotal</span>
                             <span>Ksh ${subtotal}/=</span>
@@ -332,7 +309,7 @@
                             <span>Delivery Fee</span>
                             <span>${delivery === 0 ? 'FREE' : 'Ksh ' + delivery + '/='}</span>
                         </div>
-                        ${delivery > 0 ? '<p style="font-size: 0.85rem; color: var(--primary-color); margin: -10px 0 15px;">Free delivery </p>' : ''}
+                        <p class="delivery-hint">${delivery > 0 ? `Add Ksh ${Math.max(0, 1000 - subtotal)} more for free delivery.` : 'Free delivery unlocked.'}</p>
                         <div class="summary-row total">
                             <span>Total</span>
                             <span>Ksh ${total}/=</span>
@@ -350,25 +327,8 @@
             `;
         }
         
-        function applyPromoCode() {
-            const code = document.getElementById('promoCode').value;
-            if (code.toUpperCase() === 'MUSE10') {
-                showNotification('Promo code applied! 10% discount', 'success');
-            } else {
-                showNotification('Invalid promo code', 'error');
-            }
-        }
-
-        function getStoredAuthToken() {
-            return localStorage.getItem('token')
-                || localStorage.getItem('authToken')
-                || sessionStorage.getItem('token')
-                || sessionStorage.getItem('authToken');
-        }
-        
         function proceedToCheckout() {
-            const token = getStoredAuthToken();
-            if (!token) {
+            if (!isAuthenticatedUser()) {
                 showNotification('Please login to checkout', 'error');
                 setTimeout(() => {
                     window.location.href = 'login.html';

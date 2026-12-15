@@ -77,14 +77,17 @@ function renderCartPreview(cartItems) {
         return;
     }
 
+    const escape = value => window.escapeHTML ? window.escapeHTML(value) : String(value ?? '');
+    const imageSource = value => window.safeImageSource ? window.safeImageSource(value) : 'assets/avatar-placeholder.svg';
+
     container.innerHTML = cartItems.map(item => `
         <div class="cart-preview-item">
-            <img src="${item.image}" alt="${item.name}">
+            <img src="${escape(imageSource(item.image))}" alt="${escape(item.name)}" loading="lazy">
             <div>
-                <h5>${item.name}</h5>
-                <p>${item.size} x ${item.quantity}</p>
+                <h5>${escape(item.name)}</h5>
+                <p>${escape(item.size)} x ${Number(item.quantity) || 0}</p>
             </div>
-            <div class="line-total">${formatCurrency(item.price * item.quantity)}</div>
+            <div class="line-total">${formatCurrency((Number(item.price) || 0) * (Number(item.quantity) || 0))}</div>
         </div>
     `).join('');
 }
@@ -168,15 +171,19 @@ async function loadDashboardData() {
     const recentTable = document.getElementById('recentOrdersTable');
     const allTable = document.getElementById('allOrdersTable');
 
-    const renderRows = (data) => data.map(order => `
-        <tr>
-            <td>${order.orderNumber || order.id || ''}</td>
-            <td>${new Date(order.createdAt || Date.now()).toISOString().slice(0, 10)}</td>
-            <td><span class="status-badge status-${order.status || 'pending'}">${order.status || 'pending'}</span></td>
-            <td>${formatCurrency(order.total)}</td>
-            <td><button class="action-btn btn-view">View</button></td>
-        </tr>
-    `).join('');
+    const escape = value => window.escapeHTML ? window.escapeHTML(value) : String(value ?? '');
+    const renderRows = data => data.map(order => {
+        const status = ['pending', 'processing', 'shipped', 'completed', 'cancelled'].includes(String(order.status)) ? order.status : 'pending';
+        return `
+            <tr>
+                <td>${escape(order.orderNumber || order.id || '')}</td>
+                <td>${new Date(order.createdAt || Date.now()).toISOString().slice(0, 10)}</td>
+                <td><span class="status-badge status-${status}">${status}</span></td>
+                <td>${formatCurrency(order.total)}</td>
+                <td><button class="action-btn btn-view" type="button">View</button></td>
+            </tr>
+        `;
+    }).join('');
 
     if (recentTable) recentTable.innerHTML = orders.length > 0 ? renderRows(orders.slice(0, 3)) : '<tr><td colspan="5">No orders yet.</td></tr>';
     if (allTable) allTable.innerHTML = orders.length > 0 ? renderRows(orders) : '<tr><td colspan="6">No orders yet.</td></tr>';
@@ -187,9 +194,9 @@ async function loadDashboardData() {
         addressesList.innerHTML = `
             <div class="stat-card" style="margin-bottom: 15px;">
                 <div>
-                    <h4>${user.name || 'Saved Address'}</h4>
-                    <p>${user.address || 'Kiamunyi, Nakuru County, Kenya'}</p>
-                    <p>Phone: ${user.phone || '+254 104 081 145'}</p>
+                    <h4>${escape(user.name || 'Saved Address')}</h4>
+                    <p>${escape(user.address || 'Kiamunyi, Nakuru County, Kenya')}</p>
+                    <p>Phone: ${escape(user.phone || '')}</p>
                 </div>
                 <button class="action-btn btn-edit">Edit</button>
             </div>

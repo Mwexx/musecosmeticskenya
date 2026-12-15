@@ -19,13 +19,6 @@
     <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
-    <!-- Dark Mode Toggle -->
-    <div class="theme-toggle">
-        <button id="themeToggle" aria-label="Toggle Dark Mode">
-            <i class="fas fa-moon"></i>
-        </button>
-    </div>
-
     <!-- Navigation -->
     <nav class="navbar" id="navbar">
         <div class="nav-container">
@@ -39,7 +32,6 @@
             <ul class="nav-menu" id="navMenu">
                 <li><a href="index.html" class="nav-link active">Home</a></li>
                 <li><a href="products.html" class="nav-link">Our Products</a></li>
-                <li><a href="product-details.html" class="nav-link">Products Details</a></li>
                 <li><a href="contact.html" class="nav-link">Contact</a></li>
                 <li><a href="faq.html" class="nav-link">FAQ</a></li>
                 <li><a href="feedback.html" class="nav-link">Reviews</a></li>
@@ -50,11 +42,11 @@
                 <li><a href="login.html" class="nav-link" id="authLink">Login</a></li>
             </ul>
             
-            <div class="hamburger" id="hamburger">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
+            <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+</button>
         </div>
     </nav>
 
@@ -63,38 +55,38 @@
         <div class="hero-carousel">
             <div class="carousel-slide active" style="background-image: url('assets/carrot.jpg');">
                 <div class="hero-content">
-                    <h1 class="fade-in-up">Discover Your Natural Beauty</h1>
-                    <p class="fade-in-up delay-1">Pink carrot care, blue aloe calm, and ocean-inspired glow made for your daily routine</p>
+                    <h1 class="fade-in-up">Everyday care, with a little more you.</h1>
+                    <p class="fade-in-up delay-1">Find your daily favourites in our lotion, glycerin and milking jelly collection.</p>
                     <a href="products.html" class="btn btn-primary fade-in-up delay-2">Shop Now</a>
                 </div>
             </div>
             <div class="carousel-slide" style="background-image: url('assets/aloevera.jpg');">
                 <div class="hero-content">
-                    <h1 class="fade-in-up">Aloe Vera Comfort</h1>
-                    <p class="fade-in-up delay-1">A cooling blue backdrop for gentle hydration and skin relief</p>
+                    <h1 class="fade-in-up">A softer start to your routine.</h1>
+                    <p class="fade-in-up delay-1">Explore easy-to-love essentials for the little moments of self-care.</p>
                     <a href="products.html" class="btn btn-primary fade-in-up delay-2">Explore Products</a>
                 </div>
             </div>
             <div class="carousel-slide" style="background-image: url('assets/musecolection.jpg');">
                 <div class="hero-content">
-                    <h1 class="fade-in-up">Muse Collection Ocean Finish</h1>
-                    <p class="fade-in-up delay-1">A richer premium look that brings the collection to life</p>
+                    <h1 class="fade-in-up">Meet your new Muse favourite.</h1>
+                    <p class="fade-in-up delay-1">Choose your size, see the price clearly, then add it to your bag.</p>
                     <a href="contact.html" class="btn btn-primary fade-in-up delay-2">Contact Us</a>
                 </div>
             </div>
         </div>
         
         <div class="carousel-dots">
-            <span class="dot active" data-slide="0"></span>
-            <span class="dot" data-slide="1"></span>
-            <span class="dot" data-slide="2"></span>
+            <button class="dot active" type="button" data-slide="0" aria-label="Show slide 1" aria-pressed="true"></button>
+            <button class="dot" type="button" data-slide="1" aria-label="Show slide 2" aria-pressed="false"></button>
+            <button class="dot" type="button" data-slide="2" aria-label="Show slide 3" aria-pressed="false"></button>
         </div>
     </section>
 
     <!-- Free Delivery Badge -->
     <div class="delivery-badge">
         <i class="fas fa-truck"></i>
-        <span>Free Delivery across the country</span>
+            <span>Delivery from Nakuru · Fee shown at checkout</span>
     </div>
 
     <!-- About Section -->
@@ -102,7 +94,7 @@
         <div class="container">
             <div class="about-grid">
                 <div class="about-image">
-                    <img src="assets/carrot.jpg" alt="Muse Cosmetics Store" class="about-img">
+                    <img src="assets/carrot.jpg" alt="Carrot Glow Lotion by Muse Cosmetics" class="about-img">
                     <div class="experience-badge">
                         <span class="years">5+</span>
                         <span class="text">Years Experience</span>
@@ -144,7 +136,7 @@
     <section class="location-section">
         <div class="container">
             <h2 class="section-title text-center">Visit Us</h2>
-            <p class="section-subtitle text-center">Located in Kiamunyi, 10km from Nakuru Town</p>
+            <p class="section-subtitle text-center">Find us in Kiamunyi, about 10 km from Nakuru Town</p>
             
             <div class="map-container">
                 <iframe 
@@ -187,8 +179,8 @@
     <!-- Products Preview -->
     <section class="products-preview">
         <div class="container">
-            <h2 class="section-title text-center">Our Popular Products</h2>
-            <p class="section-subtitle text-center">Discover our best-selling cosmetics</p>
+            <h2 class="section-title text-center">A few customer favourites</h2>
+            <p class="section-subtitle text-center">Explore the collection and find the right size for you.</p>
             
             <div class="products-grid" id="featuredProducts">
                 <!-- Products will be loaded dynamically -->
@@ -210,15 +202,15 @@
                     <div class="feature-icon">
                         <i class="fas fa-leaf"></i>
                     </div>
-                    <h3>100% Natural</h3>
-                    <p>Made with pure, natural ingredients that are gentle on your skin</p>
+                    <h3>Thoughtful ingredients</h3>
+                    <p>Everyday formulas with familiar ingredients like aloe vera and glycerin</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">
                         <i class="fas fa-shipping-fast"></i>
                     </div>
-                    <h3>Free Delivery</h3>
-                    <p>Free delivery within across the country for all orders</p>
+                    <h3>Delivery made clear</h3>
+                    <p>See your delivery fee in the order summary before you place an order</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">
@@ -238,89 +230,28 @@
         </div>
     </section>
 
-    <!-- Testimonials -->
-    <section class="testimonials">
-        <div class="container">
-            <h2 class="section-title text-center">What Our Customers Say</h2>
-            
-            <div class="testimonials-slider">
-                <div class="testimonial-slide active">
-                    <div class="testimonial-content">
-                        <div class="stars">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                        </div>
-                        <p>"The Cocoa Butter lotion is amazing! My skin has never felt so soft. Highly recommend Muse Cosmetics!"</p>
-                        <div class="testimonial-author">
-                            <img src="assets/avatar-placeholder.svg" alt="Customer">
-                            <div>
-                                <h4>Sarah Mwangi</h4>
-                                <span>Nakuru, Kenya</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="testimonial-slide">
-                    <div class="testimonial-content">
-                        <div class="stars">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                        </div>
-                        <p>"Best prices in Nakuru! The Carrot Light lotion works wonders. Free delivery is a bonus!"</p>
-                        <div class="testimonial-author">
-                            <img src="assets/avatar-placeholder.svg" alt="Customer">
-                            <div>
-                                <h4>Jane Kamau</h4>
-                                <span>Kiamunyi, Nakuru</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="testimonial-slide">
-                    <div class="testimonial-content">
-                        <div class="stars">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star-half-alt"></i>
-                        </div>
-                        <p>"I've been using their products for 2 years now. Consistent quality and excellent customer service."</p>
-                        <div class="testimonial-author">
-                            <img src="assets/avatar-placeholder.svg" alt="Customer">
-                            <div>
-                                <h4>John Ochieng</h4>
-                                <span>Nakuru Town</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <!-- Customer review invitation -->
+    <section class="review-invitation">
+        <div class="container review-invitation-content">
+            <div>
+                <span class="help-eyebrow">Your experience matters</span>
+                <h2>Have you tried Muse?</h2>
+                <p>Share an honest review and help someone else choose with confidence.</p>
             </div>
-            
-            <div class="slider-dots">
-                <span class="slider-dot active" data-slide="0"></span>
-                <span class="slider-dot" data-slide="1"></span>
-                <span class="slider-dot" data-slide="2"></span>
-            </div>
+            <a href="feedback.html" class="btn btn-secondary">Read or write a review <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
     </section>
 
-    <!-- Newsletter -->
-    <section class="newsletter">
+    <!-- Personal shopping help -->
+    <section class="help-banner">
         <div class="container">
-            <div class="newsletter-content">
-                <h2>Subscribe to Our Newsletter</h2>
-                <p>Get updates on new products, special offers, and beauty tips</p>
-                <form class="newsletter-form" id="newsletterForm">
-                    <input type="email" placeholder="Enter your email address" required>
-                    <button type="submit" class="btn btn-primary">Subscribe</button>
-                </form>
+            <div class="help-banner-content">
+                <span class="help-eyebrow">A little help, whenever you need it</span>
+                <h2>Not sure which size to choose?</h2>
+                <p>Message us and we’ll help you find the right fit for your routine.</p>
+                <a class="btn btn-primary" href="https://wa.me/254726370699?text=Hi%20Muse%2C%20I%20need%20help%20choosing%20a%20product." target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-whatsapp" aria-hidden="true"></i> Ask us on WhatsApp
+                </a>
             </div>
         </div>
     </section>
@@ -371,7 +302,7 @@
     </footer>
 
     <!-- WhatsApp Float Button -->
-    <a href="https://wa.me/254726370699" class="whatsapp-float" target="_blank" aria-label="Chat on WhatsApp">
+    <a href="https://wa.me/254726370699" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
         <i class="fab fa-whatsapp"></i>
     </a>
 

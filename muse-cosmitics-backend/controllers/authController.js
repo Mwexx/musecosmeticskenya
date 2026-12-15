@@ -132,7 +132,7 @@ exports.register = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error. Please try again.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -197,7 +197,7 @@ exports.login = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error. Please try again.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -239,7 +239,7 @@ exports.getMe = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -290,7 +290,7 @@ exports.updateProfile = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -336,7 +336,7 @@ exports.changePassword = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -394,7 +394,7 @@ exports.resendVerificationEmail = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -427,7 +427,7 @@ exports.deleteAccount = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -484,7 +484,7 @@ exports.forgotPassword = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -538,7 +538,7 @@ exports.resetPassword = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -592,7 +592,7 @@ exports.verifyEmail = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };

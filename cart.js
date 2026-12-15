@@ -344,24 +344,27 @@ function renderCart() {
     }
     
     if (cartEmpty) cartEmpty.classList.add('hidden');
+
+    const escape = value => window.escapeHTML ? window.escapeHTML(value) : String(value ?? '');
+    const imageSource = value => window.safeImageSource ? window.safeImageSource(value) : 'assets/avatar-placeholder.svg';
     
     cartItemsContainer.innerHTML = cartItems.map((item, index) => `
         <div class="cart-item">
-            <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+            <img src="${escape(imageSource(item.image))}" alt="${escape(item.name)}" class="cart-item-image">
             <div class="cart-item-details">
-                <h4>${item.name}</h4>
-                <p>Size: ${item.size}</p>
-                <p class="cart-item-price">Ksh ${item.price}/=</p>
+                <h4>${escape(item.name)}</h4>
+                <p>Size: ${escape(item.size)}</p>
+                <p class="cart-item-price">Ksh ${Number(item.price) || 0}/=</p>
             </div>
             <div class="cart-item-quantity">
-                <button onclick="updateQuantity(${index}, -1)" class="qty-btn">-</button>
-                <span>${item.quantity}</span>
-                <button onclick="updateQuantity(${index}, 1)" class="qty-btn">+</button>
+                <button type="button" aria-label="Remove one ${escape(item.name)}" onclick="updateQuantity(${index}, -1)" class="qty-btn">-</button>
+                <span>${Number(item.quantity) || 0}</span>
+                <button type="button" aria-label="Add one ${escape(item.name)}" onclick="updateQuantity(${index}, 1)" class="qty-btn">+</button>
             </div>
             <div class="cart-item-total">
-                Ksh ${item.price * item.quantity}/=
+                Ksh ${(Number(item.price) || 0) * (Number(item.quantity) || 0)}/=
             </div>
-            <button onclick="removeFromCart(${index})" class="remove-item">
+            <button type="button" aria-label="Remove ${escape(item.name)} from cart" onclick="removeFromCart(${index})" class="remove-item">
                 <i class="fas fa-trash"></i>
             </button>
         </div>

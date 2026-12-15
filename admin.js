@@ -1,4 +1,8 @@
 const ADMIN_API_BASE_URL = getApiBaseUrl();
+const escapeAdminText = value => window.escapeHTML ? window.escapeHTML(value) : String(value ?? '');
+const safeAdminId = value => /^[a-f\d]{24}$/i.test(String(value || '')) ? String(value) : '';
+const safeAdminHandlerArgument = value => escapeAdminText(JSON.stringify(String(value ?? '')));
+const safeAdminStatus = value => ['pending', 'processing', 'completed', 'shipped', 'cancelled'].includes(String(value)) ? String(value) : 'pending';
 let editingProductId = null;
 let loadedProducts = [];
 let activeEditButton = null;
@@ -237,19 +241,25 @@ function renderProducts(container, products) {
         return;
     }
 
-    container.innerHTML = products.map(product => `
+    container.innerHTML = products.map(product => {
+        const productId = safeAdminId(product._id || product.id);
+        const image = escapeAdminText(resolveProductImage(product.image));
+        const fallback = escapeAdminText(getFallbackProductImage());
+        const name = product.name || 'Product';
+        return `
         <tr>
-            <td><img src="${resolveProductImage(product.image)}" class="product-img-thumb" alt="${product.name || 'Product'}" onerror="this.onerror=null;this.src='${getFallbackProductImage()}';"></td>
-            <td>${product.name || ''}</td>
-            <td>${product.category || ''}</td>
+            <td><img src="${image}" class="product-img-thumb" alt="${escapeAdminText(name)}" onerror="this.onerror=null;this.src='${fallback}';"></td>
+            <td>${escapeAdminText(product.name || '')}</td>
+            <td>${escapeAdminText(product.category || '')}</td>
             <td>Ksh ${Number(product.price || 0).toLocaleString()}</td>
-            <td>${product.stock ?? 0}</td>
+            <td>${Number(product.stock) || 0}</td>
             <td>
-                <button class="action-btn btn-edit" onclick="openEditProductModal('${product._id || product.id || ''}', this)" data-original-icon="<i class='fas fa-edit'></i>"><i class="fas fa-edit"></i></button>
-                <button class="action-btn btn-delete" onclick="deleteProduct('${product._id || product.id || ''}', this)" data-original-icon="<i class='fas fa-trash'></i>"><i class="fas fa-trash"></i></button>
+                <button class="action-btn btn-edit" onclick="openEditProductModal('${productId}', this)" data-original-icon="<i class='fas fa-edit'></i>" ${productId ? '' : 'disabled'} aria-label="Edit ${escapeAdminText(name)}"><i class="fas fa-edit"></i></button>
+                <button class="action-btn btn-delete" onclick="deleteProduct('${productId}', this)" data-original-icon="<i class='fas fa-trash'></i>" ${productId ? '' : 'disabled'} aria-label="Delete ${escapeAdminText(name)}"><i class="fas fa-trash"></i></button>
             </td>
         </tr>
-    `).join('');
+    `;
+    }).join('');
 }
 
 function renderOrders(allOrdersContainer, recentOrdersContainer, orders) {
@@ -257,22 +267,26 @@ function renderOrders(allOrdersContainer, recentOrdersContainer, orders) {
         if (!orders.length) {
             allOrdersContainer.innerHTML = '<tr><td colspan="6">No orders found.</td></tr>';
         } else {
-            allOrdersContainer.innerHTML = orders.map(order => `
+            allOrdersContainer.innerHTML = orders.map(order => {
+                const orderId = safeAdminId(order._id);
+                const status = safeAdminStatus(order.status);
+                return `
                 <tr>
-                    <td>${order.orderNumber || order.id || ''}</td>
-                    <td>${order.user?.name || order.customer || 'Guest'}</td>
+                    <td>${escapeAdminText(order.orderNumber || order.id || '')}</td>
+                    <td>${escapeAdminText(order.user?.name || order.customer || 'Guest')}</td>
                     <td>${order.items?.length || 0}</td>
                     <td>Ksh ${Number(order.total || 0).toLocaleString()}</td>
-                    <td><span class="status-badge status-${order.status || 'pending'}">${order.status || 'pending'}</span></td>
+                    <td><span class="status-badge status-${status}">${status}</span></td>
                     <td>
-                        <select onchange="updateOrderStatus(this, '${order._id || order.orderNumber || ''}')" style="padding: 5px;">
-                            <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>Pending</option>
-                            <option value="processing" ${order.status === 'processing' ? 'selected' : ''}>Processing</option>
-                            <option value="completed" ${order.status === 'completed' ? 'selected' : ''}>Completed</option>
+                        <select onchange="updateOrderStatus(this, '${orderId}')" style="padding: 5px;" ${orderId ? '' : 'disabled'} aria-label="Update order status">
+                            <option value="pending" ${status === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="processing" ${status === 'processing' ? 'selected' : ''}>Processing</option>
+                            <option value="completed" ${status === 'completed' ? 'selected' : ''}>Completed</option>
                         </select>
                     </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
     }
 
@@ -280,15 +294,18 @@ function renderOrders(allOrdersContainer, recentOrdersContainer, orders) {
         if (!orders.length) {
             recentOrdersContainer.innerHTML = '<tr><td colspan="5">No recent orders.</td></tr>';
         } else {
-            recentOrdersContainer.innerHTML = orders.slice(0, 3).map(order => `
+            recentOrdersContainer.innerHTML = orders.slice(0, 3).map(order => {
+                const status = safeAdminStatus(order.status);
+                return `
                 <tr>
-                    <td>${order.orderNumber || order.id || ''}</td>
-                    <td>${order.user?.name || order.customer || 'Guest'}</td>
+                    <td>${escapeAdminText(order.orderNumber || order.id || '')}</td>
+                    <td>${escapeAdminText(order.user?.name || order.customer || 'Guest')}</td>
                     <td>Ksh ${Number(order.total || 0).toLocaleString()}</td>
-                    <td><span class="status-badge status-${order.status || 'pending'}">${order.status || 'pending'}</span></td>
+                    <td><span class="status-badge status-${status}">${status}</span></td>
                     <td>${new Date(order.createdAt || Date.now()).toISOString().slice(0, 10)}</td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
     }
 }
@@ -309,18 +326,22 @@ function renderCustomers(container, users, orders) {
         return counts;
     }, {});
 
-    container.innerHTML = users.map(user => `
+    container.innerHTML = users.map(user => {
+        const userId = safeAdminId(user._id);
+        const safeNameArgument = safeAdminHandlerArgument(user.name || 'this customer');
+        return `
         <tr>
-            <td>${user.name || ''}</td>
-            <td>${user.email || ''}</td>
-            <td>${user.phone || ''}</td>
+            <td>${escapeAdminText(user.name || '')}</td>
+            <td>${escapeAdminText(user.email || '')}</td>
+            <td>${escapeAdminText(user.phone || '')}</td>
             <td>${orderCounts[user._id] || 0}</td>
             <td>${new Date(user.createdAt || Date.now()).toISOString().slice(0, 10)}</td>
             <td>
-                <button class="action-btn btn-delete" onclick="deleteCustomer('${user._id || ''}', '${(user.name || 'this customer').replace(/'/g, "\\'")}', this)" data-original-icon="<i class='fas fa-user-times'></i>"><i class="fas fa-user-times"></i></button>
+                <button class="action-btn btn-delete" onclick="deleteCustomer('${userId}', ${safeNameArgument}, this)" data-original-icon="<i class='fas fa-user-times'></i>" ${userId ? '' : 'disabled'} aria-label="Delete ${escapeAdminText(user.name || 'customer')}"><i class="fas fa-user-times"></i></button>
             </td>
         </tr>
-    `).join('');
+    `;
+    }).join('');
 }
 
 function renderReviews(container) {
@@ -480,28 +501,16 @@ function resolveProductImage(imageValue) {
         return fallback;
     }
 
-    if (trimmed.startsWith('data:') || trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-        return trimmed;
+    let candidate = trimmed;
+    if (/^\/?uploads\//i.test(trimmed)) {
+        candidate = `/assets/${trimmed.split('/').pop()}`;
+    } else if (/^assets\//i.test(trimmed)) {
+        candidate = `/${trimmed}`;
+    } else if (!/^(?:https:\/\/|data:image\/)/i.test(trimmed) && !trimmed.startsWith('/')) {
+        candidate = `/assets/${trimmed.split('/').pop()}`;
     }
 
-    if (trimmed.startsWith('/uploads/')) {
-        const filename = trimmed.split('/').pop();
-        return filename ? `/assets/${filename}` : fallback;
-    }
-
-    if (trimmed.startsWith('/')) {
-        return trimmed;
-    }
-
-    if (trimmed.startsWith('assets/')) {
-        return `/${trimmed}`;
-    }
-
-    if (trimmed.startsWith('uploads/')) {
-        return `/${trimmed}`;
-    }
-
-    return `/assets/${trimmed}`;
+    return window.safeImageSource ? window.safeImageSource(candidate) : fallback;
 }
 
 function getFallbackProductImage() {

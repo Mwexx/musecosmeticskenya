@@ -43,8 +43,10 @@ function clearAuthCookies(res) {
 }
 
 function getTokenFromRequest(req) {
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-        return req.headers.authorization.split(' ')[1];
+    const authorization = String(req.headers.authorization || '');
+    const bearerMatch = authorization.match(/^Bearer\s+([^\s]+)$/i);
+    if (bearerMatch) {
+        return bearerMatch[1];
     }
 
     if (req.cookies && req.cookies[AUTH_COOKIE_NAME]) {
@@ -63,10 +65,12 @@ function requireCsrfToken(req, res, next) {
         return next();
     }
 
-    const csrfCookie = req.cookies && req.cookies[CSRF_COOKIE_NAME];
-    const csrfHeader = req.get('x-csrf-token') || req.get('csrf-token');
+    const csrfCookie = String((req.cookies && req.cookies[CSRF_COOKIE_NAME]) || '');
+    const csrfHeader = String(req.get('x-csrf-token') || req.get('csrf-token') || '');
+    const cookieBytes = Buffer.from(csrfCookie);
+    const headerBytes = Buffer.from(csrfHeader);
 
-    if (!csrfCookie || !csrfHeader || csrfCookie !== csrfHeader) {
+    if (!csrfCookie || !csrfHeader || cookieBytes.length !== headerBytes.length || !crypto.timingSafeEqual(cookieBytes, headerBytes)) {
         return res.status(403).json({
             success: false,
             message: 'Invalid CSRF token.'

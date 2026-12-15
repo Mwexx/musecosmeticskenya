@@ -7,7 +7,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="responsive.css">
     <link rel="stylesheet" href="animations.css">
     <style>
         .product-details-section {
@@ -213,6 +212,7 @@
             font-size: 0.9rem;
         }
     </style>
+    <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
     <!-- Navigation -->
@@ -236,11 +236,11 @@
                 </a></li>
                 <li><a href="login.html" class="nav-link" id="authLink">Login</a></li>
             </ul>
-            <div class="hamburger" id="hamburger">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
+            <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+</button>
         </div>
     </nav>
 
@@ -323,16 +323,21 @@
             if (!container) return;
 
             const reviewCount = Array.isArray(product.reviews) ? product.reviews.length : (product.reviews || product.reviewCount || 0);
-            const rating = product.rating ?? product.averageRating ?? 0;
+            const rating = Math.max(0, Math.min(5, Number(product.rating ?? product.averageRating ?? 0) || 0));
             const themeClass = typeof getProductThemeClass === 'function' ? getProductThemeClass(product) : '';
+            const escape = window.escapeHTML || (value => String(value ?? ''));
+            const image = window.safeImageSource ? window.safeImageSource(product.image) : product.image;
+            const imageBack = window.safeImageSource ? window.safeImageSource(product.imageBack || product.image) : (product.imageBack || product.image);
             
             container.innerHTML = `
                 <div class="product-detail-grid">
                     <div class="product-images">
-                        <div class="product-image-shell ${themeClass}">
-                            <img src="${product.image}" alt="${product.name}" class="main-image" id="mainImage" loading="lazy" decoding="async">
+                        <div class="product-image-shell ${escape(themeClass)}">
+                            <button class="main-image-switch" id="imageSwitch" type="button" aria-label="Show another view of ${escape(product.name)}">
+                                <img src="${escape(image)}" alt="${escape(product.name)}" class="main-image" id="mainImage" loading="lazy" decoding="async">
+                            </button>
                             <div class="image-hint">
-                                <i class="fas fa-sync-alt"></i> Click to rotate
+                                <i class="fas fa-sync-alt"></i> Tap to see another view
                             </div>
                         </div>
                         <div class="detail-note">
@@ -341,11 +346,11 @@
                         </div>
                     </div>
                     <div class="product-info-detail">
-                        <div class="product-category">${product.category}</div>
-                        <h1>${product.name}</h1>
+                        <div class="product-category">${escape(product.category)}</div>
+                        <h1>${escape(product.name)}</h1>
                         <div class="product-rating-detail">
                             <div class="stars">${renderStars(rating)}</div>
-                            <span>${rating} (${reviewCount} reviews)</span>
+                            <span>${rating.toFixed(1)} (${Number(reviewCount) || 0} reviews)</span>
                         </div>
                         <div class="price-display" id="priceDisplay">${typeof getProductPriceSummary === 'function' ? getProductPriceSummary(product) : `From Ksh ${Math.min(...product.sizes.map(s => s.price))}/=`}</div>
                         <p class="size-note">Choose a size below to see the exact price before adding to cart.</p>
@@ -354,9 +359,8 @@
                             <label>Select Size:</label>
                             <div class="size-options-detail" id="sizeOptions">
                                 ${product.sizes.map((s, index) => `
-                                    <button class="size-btn ${index === 0 ? 'active' : ''}" 
-                                            onclick="selectSizeDetail(${s.price}, '${s.size}', this)">
-                                        ${s.size} - Ksh ${s.price}/=
+                                    <button class="size-btn ${index === 0 ? 'active' : ''}" type="button" data-price="${Number(s.price) || 0}" data-size="${escape(s.size)}">
+                                        ${escape(s.size)} - Ksh ${Number(s.price) || 0}/=
                                     </button>
                                 `).join('')}
                             </div>
@@ -364,18 +368,18 @@
                         
                         <div class="product-description">
                             <h3>Description</h3>
-                            <p>${product.description}</p>
+                            <p>${escape(product.description)}</p>
                         </div>
                         
                         <div class="product-ingredients">
                             <h3>Ingredients</h3>
-                            <p>${product.ingredients}</p>
+                            <p>${escape(product.ingredients)}</p>
                         </div>
                         
                         <div class="product-benefits">
                             <h3>Benefits</h3>
                             <ul class="benefits-list">
-                                ${product.benefits.map(b => `<li>${b}</li>`).join('')}
+                                ${product.benefits.map(b => `<li>${escape(b)}</li>`).join('')}
                             </ul>
                         </div>
                         
@@ -385,7 +389,7 @@
                                 <input type="number" class="qty-input" value="1" min="1" id="quantity" readonly>
                                 <button class="qty-btn" onclick="changeQuantity(1)">+</button>
                             </div>
-                            <button class="btn btn-primary btn-add-cart-large" onclick='addToCartFromDetail(${JSON.stringify(product.apiId || product.id)})'>
+                            <button class="btn btn-primary btn-add-cart-large" id="addToCartDetail" type="button">
                                 <i class="fas fa-cart-plus"></i> Add to Cart
                             </button>
                         </div>
@@ -393,20 +397,21 @@
                 </div>
             `;
             
-            // Image rotation functionality
+            // Switch between the front and alternate product views.
             const mainImage = document.getElementById('mainImage');
             let showingFront = true;
-            
-            mainImage.addEventListener('click', () => {
-                if (showingFront) {
-                    mainImage.src = product.imageBack;
-                    mainImage.style.transform = 'rotateY(180deg)';
-                } else {
-                    mainImage.src = product.image;
-                    mainImage.style.transform = 'rotateY(0deg)';
-                }
+            document.getElementById('imageSwitch')?.addEventListener('click', () => {
+                mainImage.src = showingFront ? imageBack : image;
+                mainImage.classList.remove('view-change');
+                void mainImage.offsetWidth;
+                mainImage.classList.add('view-change');
                 showingFront = !showingFront;
             });
+
+            document.querySelectorAll('#sizeOptions .size-btn').forEach(button => {
+                button.addEventListener('click', () => selectSizeDetail(Number(button.dataset.price), button.dataset.size, button));
+            });
+            document.getElementById('addToCartDetail')?.addEventListener('click', () => addToCartFromDetail(product.apiId || product.id));
             
             // Load related products
             loadRelatedProducts(product.category, product.id);
@@ -454,37 +459,24 @@
                 ? product.reviews.map(review => ({
                     name: review.user?.name || review.userDetails?.name || 'Verified customer',
                     rating: review.rating,
-                    date: new Date(review.createdAt || Date.now()).toLocaleDateString('en-US', {
+                    date: new Date(review.createdAt).toLocaleDateString('en-KE', {
                         month: 'long',
                         day: 'numeric',
                         year: 'numeric'
                     }),
-                    comment: review.comment || review.title || 'Great product.'
+                    comment: review.comment || review.title || ''
                 }))
-                : [
-                    {
-                        name: 'Sarah Mwangi',
-                        rating: 5,
-                        date: 'March 1, 2026',
-                        comment: 'Excellent product! My skin feels so soft and moisturized. Highly recommend!'
-                    },
-                    {
-                        name: 'John Kamau',
-                        rating: 4,
-                        date: 'February 28, 2026',
-                        comment: 'Good quality for the price. Will definitely buy again.'
-                    },
-                    {
-                        name: 'Jane Ochieng',
-                        rating: 5,
-                        date: 'February 25, 2026',
-                        comment: 'Best lotion I have ever used. The scent is amazing!'
-                    }
-                ];
+                : [];
             
             const container = document.getElementById('reviewsContainer');
             if (container) {
                 container.replaceChildren();
+                if (!reviews.length) {
+                    const emptyMessage = document.createElement('p');
+                    emptyMessage.textContent = 'No customer reviews yet. Be the first to share your experience.';
+                    container.appendChild(emptyMessage);
+                    return;
+                }
                 reviews.slice(0, 20).forEach(review => {
                     const card = document.createElement('div');
                     card.className = 'review-card';

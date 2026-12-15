@@ -70,43 +70,32 @@ function getApiBaseUrl() {
 
 // ===== Initialize =====
 document.addEventListener('DOMContentLoaded', async () => {
-    initializeTheme();
     initializeNavigation();
     initializeCarousel();
-    initializeTestimonials();
     if (typeof loadCart === 'function') {
         loadCart();
     }
-    await checkAuthStatus();
     loadFeaturedProducts();
+    window.authStatusReady = checkAuthStatus();
 });
 
-// ===== Theme Toggle =====
-function initializeTheme() {
-    const themeToggle = document.getElementById('themeToggle');
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    updateThemeIcon(savedTheme);
-    
-    if (themeToggle) {
-        themeToggle.addEventListener('click', () => {
-            const currentTheme = document.documentElement.getAttribute('data-theme');
-            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-            
-            document.documentElement.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-            updateThemeIcon(newTheme);
-        });
-    }
+function escapeHTML(value = '') {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
 }
 
-function updateThemeIcon(theme) {
-    const icon = document.querySelector('#themeToggle i');
-    if (icon) {
-        icon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
-    }
+window.escapeHTML = escapeHTML;
+
+function safeImageSource(value = '') {
+    const source = String(value).trim();
+    if (/^(assets\/|\/assets\/|\/uploads\/)/i.test(source)) return source;
+    if (/^https:\/\//i.test(source)) return source;
+    if (/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(source)) return source;
+    return 'assets/avatar-placeholder.svg';
 }
+
+window.safeImageSource = safeImageSource;
 
 // ===== Navigation =====
 function initializeNavigation() {
@@ -114,17 +103,30 @@ function initializeNavigation() {
     const navMenu = document.getElementById('navMenu');
     
     if (hamburger && navMenu) {
+        const setMenuOpen = isOpen => {
+            navMenu.classList.toggle('active', isOpen);
+            hamburger.classList.toggle('active', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+            hamburger.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+            document.body.classList.toggle('nav-open', isOpen);
+        };
+
         hamburger.addEventListener('click', () => {
-            navMenu.classList.toggle('active');
-            hamburger.classList.toggle('active');
+            setMenuOpen(hamburger.getAttribute('aria-expanded') !== 'true');
         });
         
-        // Close menu when clicking on a link
         document.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', () => {
-                navMenu.classList.remove('active');
-                hamburger.classList.remove('active');
-            });
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') setMenuOpen(false);
+        });
+        document.addEventListener('click', event => {
+            if (!navMenu.contains(event.target) && !hamburger.contains(event.target)) setMenuOpen(false);
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 992) setMenuOpen(false);
         });
     }
     
@@ -132,11 +134,7 @@ function initializeNavigation() {
     window.addEventListener('scroll', () => {
         const navbar = document.getElementById('navbar');
         if (!navbar) return;
-        if (window.scrollY > 100) {
-            navbar.style.boxShadow = '0 2px 20px rgba(0,0,0,0.1)';
-        } else {
-            navbar.style.boxShadow = '0 5px 20px rgba(0,0,0,0.1)';
-        }
+        navbar.classList.toggle('scrolled', window.scrollY > 24);
     });
 }
 
@@ -145,65 +143,52 @@ function initializeCarousel() {
     const slides = document.querySelectorAll('.carousel-slide');
     const dots = document.querySelectorAll('.dot');
     let currentSlide = 0;
+    const hero = document.querySelector('.hero');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let carouselTimer = null;
     
     if (slides.length === 0) return;
     
     function showSlide(index) {
+        currentSlide = (index + slides.length) % slides.length;
         slides.forEach((slide, i) => {
-            slide.classList.remove('active');
-            if (dots[i]) dots[i].classList.remove('active');
+            const isActive = i === currentSlide;
+            slide.classList.toggle('active', isActive);
+            slide.setAttribute('aria-hidden', String(!isActive));
+            if (dots[i]) {
+                dots[i].classList.toggle('active', isActive);
+                dots[i].setAttribute('aria-pressed', String(isActive));
+            }
         });
-        
-        slides[index].classList.add('active');
-        if (dots[index]) dots[index].classList.add('active');
     }
-    
-    function nextSlide() {
-        currentSlide = (currentSlide + 1) % slides.length;
-        showSlide(currentSlide);
+
+    function startCarousel() {
+        if (reducedMotion || document.hidden || carouselTimer) return;
+        carouselTimer = window.setInterval(() => showSlide(currentSlide + 1), 7000);
+    }
+
+    function stopCarousel() {
+        window.clearInterval(carouselTimer);
+        carouselTimer = null;
     }
     
     // Dot navigation
     dots.forEach((dot, index) => {
         dot.addEventListener('click', () => {
-            currentSlide = index;
-            showSlide(currentSlide);
+            stopCarousel();
+            showSlide(index);
+            startCarousel();
         });
     });
-    
-    // Auto-advance slides
-    setInterval(nextSlide, 5000);
-}
 
-// ===== Testimonials Slider =====
-function initializeTestimonials() {
-    const slides = document.querySelectorAll('.testimonial-slide');
-    const dots = document.querySelectorAll('.slider-dot');
-    let currentSlide = 0;
-    
-    if (slides.length === 0) return;
-    
-    function showSlide(index) {
-        slides.forEach((slide, i) => {
-            slide.classList.remove('active');
-            if (dots[i]) dots[i].classList.remove('active');
-        });
-        
-        slides[index].classList.add('active');
-        if (dots[index]) dots[index].classList.add('active');
+    if (hero) {
+        hero.addEventListener('mouseenter', stopCarousel);
+        hero.addEventListener('mouseleave', startCarousel);
+        hero.addEventListener('focusin', stopCarousel);
+        hero.addEventListener('focusout', startCarousel);
     }
-    
-    dots.forEach((dot, index) => {
-        dot.addEventListener('click', () => {
-            currentSlide = index;
-            showSlide(currentSlide);
-        });
-    });
-    
-    setInterval(() => {
-        currentSlide = (currentSlide + 1) % slides.length;
-        showSlide(currentSlide);
-    }, 6000);
+    document.addEventListener('visibilitychange', () => document.hidden ? stopCarousel() : startCarousel());
+    startCarousel();
 }
 
 // ===== Authentication Status =====
@@ -286,14 +271,16 @@ async function loadFeaturedProducts() {
         }
         
         container.innerHTML = products.map(product => {
-            const safeProductId = JSON.stringify(String(product.id));
+            const productId = String(product.id ?? '');
+            const safeProductId = /^[A-Za-z0-9_-]{1,64}$/.test(productId) ? JSON.stringify(productId) : "''";
             const productDetailsUrl = `product-details.html?id=${encodeURIComponent(String(product.id))}`;
+            const themeClass = window.getProductThemeClass ? window.getProductThemeClass(product) : '';
             return `
-            <article class="product-card ${window.getProductThemeClass ? window.getProductThemeClass(product) : ''}" data-id="${String(product.id)}">
-                <a class="product-image" href="${productDetailsUrl}" aria-label="View details for ${product.name}">
-                    <img src="${product.image}" alt="${product.name}" loading="lazy">
+            <article class="product-card ${escapeHTML(themeClass)}" data-id="${escapeHTML(productId)}">
+                <a class="product-image" href="${productDetailsUrl}" aria-label="View details for ${escapeHTML(product.name)}">
+                    <img src="${escapeHTML(safeImageSource(product.image))}" alt="${escapeHTML(product.name)}" loading="lazy">
                     <div class="product-overlay">
-                        ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
+                        ${product.badge ? `<span class="product-badge">${escapeHTML(product.badge)}</span>` : ''}
                         <div class="overlay-copy">
                             <strong>Tap to explore</strong>
                             <span>Click then add the right size to cart</span>
@@ -301,9 +288,9 @@ async function loadFeaturedProducts() {
                     </div>
                 </a>
                 <div class="product-info">
-                    <div class="product-category">${product.category}</div>
-                    <h3 class="product-name">${product.name}</h3>
-                    <p class="product-description-snippet">${product.description || 'Premium skincare crafted for everyday use.'}</p>
+                    <div class="product-category">${escapeHTML(product.category)}</div>
+                    <h3 class="product-name">${escapeHTML(product.name)}</h3>
+                    <p class="product-description-snippet">${escapeHTML(product.description || 'Premium skincare crafted for everyday use.')}</p>
                     <div class="product-price">${window.getProductPriceSummary ? window.getProductPriceSummary(product) : `Ksh ${product.price}/=`}</div>
                     <div class="product-actions">
                         <button class="btn-add-cart" onclick="showSizeOptions(${safeProductId})">
@@ -322,23 +309,6 @@ async function loadFeaturedProducts() {
         console.error('Error loading products:', error);
         container.innerHTML = '<p class="text-center">Featured products are temporarily unavailable.</p>';
     }
-}
-
-// ===== Newsletter Form =====
-const newsletterForm = document.getElementById('newsletterForm');
-if (newsletterForm) {
-    newsletterForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = e.target.querySelector('input').value;
-        
-        try {
-            // In production: await fetch('/api/newsletter/subscribe', { method: 'POST', body: JSON.stringify({ email }) })
-            showNotification('Thank you for subscribing!', 'success');
-            e.target.reset();
-        } catch (error) {
-            showNotification('Failed to subscribe. Please try again.', 'error');
-        }
-    });
 }
 
 // ===== Utility Functions =====

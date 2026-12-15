@@ -7,7 +7,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="responsive.css">
     <link rel="stylesheet" href="animations.css">
     <style>
         .feedback-section {
@@ -297,6 +296,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
     <!-- Navigation -->
@@ -319,11 +319,11 @@
                 </a></li>
                 <li><a href="login.html" class="nav-link" id="authLink">Login</a></li>
             </ul>
-            <div class="hamburger" id="hamburger">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
+            <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+</button>
         </div>
     </nav>
 
@@ -336,59 +336,15 @@
                     See what our customers say about our products
                 </p>
                 
-                <div class="overall-rating">
-                    <div class="rating-number">4.8</div>
+                <div class="overall-rating" id="overallRating">
+                    <div class="rating-number" id="ratingAverage">—</div>
                     <div class="rating-info">
-                        <div class="rating-stars">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star-half-alt"></i>
-                        </div>
-                        <div class="rating-text">Based on 247 reviews</div>
+                        <div class="rating-stars" id="ratingStars" aria-label="No ratings yet"></div>
+                        <div class="rating-text" id="ratingText">No customer reviews yet</div>
                     </div>
                 </div>
                 
-                <div style="max-width: 400px; margin: 0 auto;">
-                    <div class="rating-bar">
-                        <span class="rating-bar-label">5 ★</span>
-                        <div class="rating-bar-fill">
-                            <div class="rating-bar-progress" style="width: 75%"></div>
-                        </div>
-                        <span class="rating-bar-count">185</span>
-                    </div>
-                    <div class="rating-bar">
-                        <span class="rating-bar-label">4 ★</span>
-                        <div class="rating-bar-fill">
-                            <div class="rating-bar-progress" style="width: 15%"></div>
-                        </div>
-                        <span class="rating-bar-count">37</span>
-                    </div>
-                    <div class="rating-bar">
-                        <span class="rating-bar-label">3 ★</span>
-                        <div class="rating-bar-fill">
-                            <div class="rating-bar-progress" style="width: 6%"></div>
-                        </div>
-                        <span class="rating-bar-count">15</span>
-                    </div>
-                    <div class="rating-bar">
-                        <span class="rating-bar-label">2 ★</span>
-                        <div class="rating-bar-fill">
-                            <div class="rating-bar-progress" style="width: 3%"></div>
-                        </div>
-                        <span class="rating-bar-count">7</span>
-                    </div>
-                    <div class="rating-bar">
-                        <span class="rating-bar-label">1 ★</span>
-                        <div class="rating-bar-fill">
-                            <div class="rating-bar-progress" style="width: 1%"></div>
-                        </div>
-                        <span class="rating-bar-count">3</span>
-                    </div>
-                </div>
-                
-                <button class="btn btn-primary btn-write-review" onclick="openReviewModal()">
+                <button class="btn btn-primary btn-write-review" id="openReviewButton" type="button">
                     <i class="fas fa-pen"></i> Write a Review
                 </button>
             </div>
@@ -396,13 +352,14 @@
             <!-- Filter and Sort -->
             <div class="filter-sort">
                 <div class="filter-buttons">
-                    <button class="filter-btn active" onclick="filterReviews('all')">All Reviews</button>
-                    <button class="filter-btn" onclick="filterReviews('5')">5 Stars</button>
-                    <button class="filter-btn" onclick="filterReviews('4')">4 Stars</button>
-                    <button class="filter-btn" onclick="filterReviews('3')">3 Stars</button>
-                    <button class="filter-btn" onclick="filterReviews('verified')">Verified Only</button>
+                    <button class="filter-btn active" type="button" data-review-filter="all">All Reviews</button>
+                    <button class="filter-btn" type="button" data-review-filter="5">5 Stars</button>
+                    <button class="filter-btn" type="button" data-review-filter="4">4 Stars</button>
+                    <button class="filter-btn" type="button" data-review-filter="3">3 Stars</button>
+                    <button class="filter-btn" type="button" data-review-filter="verified">Verified Only</button>
                 </div>
-                <select class="sort-select" onchange="sortReviews(this.value)">
+                <label class="sr-only" for="reviewSort">Sort reviews</label>
+                <select class="sort-select" id="reviewSort">
                     <option value="newest">Newest First</option>
                     <option value="oldest">Oldest First</option>
                     <option value="highest">Highest Rated</option>
@@ -411,8 +368,8 @@
             </div>
             
             <!-- Reviews List -->
-            <div class="reviews-container" id="reviewsContainer">
-                <!-- Reviews will be loaded via JavaScript -->
+            <div class="reviews-container" id="reviewsContainer" aria-live="polite">
+                <p class="reviews-empty">Loading customer reviews…</p>
             </div>
         </div>
     </section>
@@ -420,7 +377,7 @@
     <!-- Review Modal -->
     <div class="modal" id="reviewModal">
         <div class="modal-content">
-            <span class="close-modal" onclick="closeReviewModal()">&times;</span>
+            <button class="close-modal" type="button" aria-label="Close review form" id="closeReviewButton">&times;</button>
             <h2 style="font-family: var(--font-secondary); margin-bottom: 10px;">Write a Review</h2>
             <p style="color: var(--text-light); margin-bottom: 30px;">
                 Share your experience with our products
@@ -428,43 +385,32 @@
             
             <form id="reviewForm">
                 <div class="form-group">
-                    <label>Select Product *</label>
-                    <select required style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
-                        <option value="">Choose a product...</option>
-                        <option value="Carrot Glow Lotion">Carrot Glow Lotion</option>
-                        <option value="Aloe Vera Calm Lotion">Aloe Vera Calm Lotion</option>
-                        <option value="Muse Collection Lotion">Muse Collection Lotion</option>
-                        <option value="Carrot Light Glycerin">Carrot Light Glycerin</option>
-                        <option value="Pure Glycerin">Pure Glycerin</option>
-                        <option value="Milking Jelly">Milking Jelly</option>
+                    <label for="reviewProduct">Select Product *</label>
+                    <select id="reviewProduct" name="product" required>
+                        <option value="">Loading products…</option>
                     </select>
                 </div>
                 
                 <div class="form-group">
                     <label>Your Rating *</label>
-                    <div class="star-rating-input" id="starRating">
-                        <i class="fas fa-star" data-rating="1"></i>
-                        <i class="fas fa-star" data-rating="2"></i>
-                        <i class="fas fa-star" data-rating="3"></i>
-                        <i class="fas fa-star" data-rating="4"></i>
-                        <i class="fas fa-star" data-rating="5"></i>
+                    <div class="star-rating-input" id="starRating" role="group" aria-label="Choose a rating">
+                        <button type="button" class="rating-star" data-rating="1" aria-label="1 star">★</button>
+                        <button type="button" class="rating-star" data-rating="2" aria-label="2 stars">★</button>
+                        <button type="button" class="rating-star" data-rating="3" aria-label="3 stars">★</button>
+                        <button type="button" class="rating-star" data-rating="4" aria-label="4 stars">★</button>
+                        <button type="button" class="rating-star" data-rating="5" aria-label="5 stars">★</button>
                     </div>
-                    <input type="hidden" id="ratingValue" required>
+                    <input type="hidden" id="ratingValue" name="rating" required>
                 </div>
                 
                 <div class="form-group">
-                    <label>Review Title *</label>
-                    <input type="text" placeholder="Summarize your experience" required>
+                    <label for="reviewTitle">Review Title *</label>
+                    <input type="text" id="reviewTitle" name="title" maxlength="200" placeholder="Summarize your experience" required>
                 </div>
                 
                 <div class="form-group">
-                    <label>Your Review *</label>
-                    <textarea placeholder="Tell us what you liked or didn't like..." required style="min-height: 150px;"></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label>Your Name *</label>
-                    <input type="text" placeholder="Enter your name" required>
+                    <label for="reviewComment">Your Review *</label>
+                    <textarea id="reviewComment" name="comment" maxlength="2000" placeholder="Tell us what you liked or didn’t like…" required style="min-height: 150px;"></textarea>
                 </div>
                 
                 <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">
@@ -484,223 +430,6 @@
     </footer>
 
     <script src="main.js"></script>
-    <script>
-        // Sample reviews data
-        const reviews = [
-            {
-                id: 1,
-                name: 'Sarah Mwangi',
-                avatar: 'assets/avatar-placeholder.svg',
-                product: 'Carrot Glow Lotion',
-                rating: 5,
-                date: '2026-03-01',
-                title: 'Absolutely Love This Product!',
-                text: 'I have been using the Carrot Glow Lotion for 3 months now and my skin has never felt better. It absorbs quickly, doesn\'t feel greasy, and the scent is amazing. I\'ve already recommended it to all my friends. Will definitely be ordering again!',
-                verified: true,
-                helpful: 24,
-                images: []
-            },
-            {
-                id: 2,
-                name: 'John Kamau',
-                avatar: 'assets/avatar-placeholder.svg',
-                product: 'Aloe Vera Calm Lotion',
-                rating: 5,
-                date: '2026-02-28',
-                title: 'Great Value for Money',
-                text: 'Best lotion I have used in a long time. The Aloe Vera Calm formula really works - I\'ve noticed my skin feels more comfortable after just 2 weeks. Delivery was fast and the packaging was secure. Highly recommend Muse Cosmetics!',
-                verified: true,
-                helpful: 18,
-                images: []
-            },
-            {
-                id: 3,
-                name: 'Jane Ochieng',
-                avatar: 'assets/avatar-placeholder.svg',
-                product: 'Muse Collection Lotion',
-                rating: 4,
-                date: '2026-02-25',
-                title: 'Perfect for Sensitive Skin',
-                text: 'I have very sensitive skin and this Muse Collection lotion is perfect. No irritation at all and it keeps my skin moisturized throughout the day. The only reason I\'m giving 4 stars instead of 5 is because I wish it came in a larger size.',
-                verified: true,
-                helpful: 12,
-                images: []
-            },
-            {
-                id: 4,
-                name: 'Peter Njoroge',
-                avatar: 'assets/avatar-placeholder.svg',
-                product: 'Milking Jelly',
-                rating: 5,
-                date: '2026-02-20',
-                title: 'Best Jelly Product',
-                text: 'The Milking Jelly is incredible for dry elbows and knees. I use it every night before bed and wake up with super soft skin. The texture is perfect - not too thick, not too thin. Worth every shilling!',
-                verified: true,
-                helpful: 15,
-                images: []
-            },
-            {
-                id: 5,
-                name: 'Mary Wanjiku',
-                avatar: 'assets/avatar-placeholder.svg',
-                product: 'Pure Glycerin',
-                rating: 5,
-                date: '2026-02-15',
-                title: 'My Skin Has Never Felt Better',
-                text: 'The pure glycerin is divine! It keeps my skin soft and manageable throughout the day. Definitely a repeat customer!',
-                verified: true,
-                helpful: 21,
-                images: []
-            }
-        ];
-
-        let currentFilter = 'all';
-        let currentSort = 'newest';
-
-        function renderReviews() {
-            const container = document.getElementById('reviewsContainer');
-            let filteredReviews = [...reviews];
-            
-            // Apply filter
-            if (currentFilter === 'verified') {
-                filteredReviews = filteredReviews.filter(r => r.verified);
-            } else if (currentFilter !== 'all') {
-                filteredReviews = filteredReviews.filter(r => r.rating === parseInt(currentFilter));
-            }
-            
-            // Apply sort
-            filteredReviews.sort((a, b) => {
-                if (currentSort === 'newest') return new Date(b.date) - new Date(a.date);
-                if (currentSort === 'oldest') return new Date(a.date) - new Date(b.date);
-                if (currentSort === 'highest') return b.rating - a.rating;
-                if (currentSort === 'lowest') return a.rating - b.rating;
-            });
-            
-            container.innerHTML = filteredReviews.map(review => `
-                <div class="review-card">
-                    <div class="review-header">
-                        <div class="reviewer-info">
-                            <img src="${review.avatar}" alt="${review.name}" class="reviewer-avatar">
-                            <div class="reviewer-details">
-                                <h4>${review.name} ${review.verified ? '<i class="fas fa-check-circle" style="color: #28a745; margin-left: 5px;"></i>' : ''}</h4>
-                                <div class="review-date">${formatDate(review.date)}</div>
-                            </div>
-                        </div>
-                        <span class="review-product">${review.product}</span>
-                    </div>
-                    <div class="review-rating">
-                        ${renderStars(review.rating)}
-                    </div>
-                    <h3 class="review-title">${review.title}</h3>
-                    <p class="review-text">${review.text}</p>
-                    ${review.images.length > 0 ? `
-                        <div class="review-images">
-                            ${review.images.map(img => `<img src="${img}" class="review-image">`).join('')}
-                        </div>
-                    ` : ''}
-                    <div class="review-helpful">
-                        <button class="helpful-btn" onclick="markHelpful(${review.id})">
-                            <i class="fas fa-thumbs-up"></i> Helpful (${review.helpful})
-                        </button>
-                        <button class="helpful-btn">
-                            <i class="fas fa-comment"></i> Reply
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderStars(rating) {
-            let stars = '';
-            for (let i = 1; i <= 5; i++) {
-                stars += i <= rating ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>';
-            }
-            return stars;
-        }
-
-        function formatDate(dateString) {
-            const date = new Date(dateString);
-            return date.toLocaleDateString('en-KE', { year: 'numeric', month: 'long', day: 'numeric' });
-        }
-
-        function filterReviews(filter) {
-            currentFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-            renderReviews();
-        }
-
-        function sortReviews(sort) {
-            currentSort = sort;
-            renderReviews();
-        }
-
-        function markHelpful(reviewId) {
-            const review = reviews.find(r => r.id === reviewId);
-            if (review) {
-                review.helpful++;
-                renderReviews();
-                showNotification('Thank you for your feedback!', 'success');
-            }
-        }
-
-        // Modal Functions
-        function openReviewModal() {
-            document.getElementById('reviewModal').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeReviewModal() {
-            document.getElementById('reviewModal').classList.remove('active');
-            document.body.style.overflow = 'auto';
-        }
-
-        // Star Rating
-        document.querySelectorAll('.star-rating-input i').forEach(star => {
-            star.addEventListener('click', function() {
-                const rating = this.getAttribute('data-rating');
-                document.getElementById('ratingValue').value = rating;
-                document.querySelectorAll('.star-rating-input i').forEach((s, index) => {
-                    s.classList.toggle('active', index < rating);
-                });
-            });
-        });
-
-        // Form Submission
-        document.getElementById('reviewForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            const newReview = {
-                id: reviews.length + 1,
-                name: e.target.querySelector('input[type="text"]').value,
-                avatar: 'assets/avatar-placeholder.svg',
-                product: e.target.querySelector('select').value,
-                rating: parseInt(document.getElementById('ratingValue').value),
-                date: new Date().toISOString().split('T')[0],
-                title: e.target.querySelectorAll('input[type="text"]')[1].value,
-                text: e.target.querySelector('textarea').value,
-                verified: false,
-                helpful: 0,
-                images: []
-            };
-            
-            reviews.unshift(newReview);
-            renderReviews();
-            closeReviewModal();
-            showNotification('Thank you for your review!', 'success');
-            e.target.reset();
-            document.querySelectorAll('.star-rating-input i').forEach(s => s.classList.remove('active'));
-        });
-
-        // Close modal on outside click
-        document.getElementById('reviewModal').addEventListener('click', (e) => {
-            if (e.target.id === 'reviewModal') closeReviewModal();
-        });
-
-        // Initialize
-        document.addEventListener('DOMContentLoaded', () => {
-            renderReviews();
-        });
-    </script>
+    <script src="feedback.js"></script>
 </body>
 </html>

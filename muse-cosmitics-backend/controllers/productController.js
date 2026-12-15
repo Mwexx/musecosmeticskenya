@@ -2,6 +2,7 @@ const Product = require('../models/Product');
 const Review = require('../models/Review');
 const mockProducts = require('../data/mockProducts');
 const { mongoose } = require('../config/database');
+const config = require('../config/config');
 
 // @desc    Get all products
 // @route   GET /api/v1/products
@@ -9,23 +10,31 @@ const { mongoose } = require('../config/database');
 exports.getProducts = async (req, res) => {
     try {
         const { category, search, minPrice, maxPrice, limit, page = 1, sort } = req.query;
+
+        const parsedMinPrice = minPrice === undefined ? null : Number(minPrice);
+        const parsedMaxPrice = maxPrice === undefined ? null : Number(maxPrice);
+        if ((parsedMinPrice !== null && (!Number.isFinite(parsedMinPrice) || parsedMinPrice < 0)) ||
+            (parsedMaxPrice !== null && (!Number.isFinite(parsedMaxPrice) || parsedMaxPrice < 0)) ||
+            (parsedMinPrice !== null && parsedMaxPrice !== null && parsedMinPrice > parsedMaxPrice)) {
+            return res.status(400).json({ success: false, message: 'Invalid price range.' });
+        }
         
         // Build query
         const query = { isActive: true };
         
         if (category) {
-            query.category = category;
+            query.category = String(category).slice(0, 40);
         }
         
         if (minPrice || maxPrice) {
             query.price = {};
-            if (minPrice) query.price.$gte = parseFloat(minPrice);
-            if (maxPrice) query.price.$lte = parseFloat(maxPrice);
+            if (parsedMinPrice !== null) query.price.$gte = parsedMinPrice;
+            if (parsedMaxPrice !== null) query.price.$lte = parsedMaxPrice;
         }
         
         // Text search
         if (search) {
-            query.$text = { $search: search };
+            query.$text = { $search: String(search).slice(0, 100) };
         }
         
         // Build sort
@@ -35,8 +44,10 @@ exports.getProducts = async (req, res) => {
         if (sort === 'rating') sortBy = { ratingAverage: -1 };
         
         // Pagination
-        const limitNum = parseInt(limit) || 20;
-        const pageNum = parseInt(page) || 1;
+        const requestedLimit = Number.parseInt(limit, 10);
+        const requestedPage = Number.parseInt(page, 10);
+        const limitNum = Number.isFinite(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 50) : 20;
+        const pageNum = Number.isFinite(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
         const skip = (pageNum - 1) * limitNum;
         
         // Execute query
@@ -62,6 +73,10 @@ exports.getProducts = async (req, res) => {
     } catch (error) {
         console.error('Get products error:', error);
         // If DB isn't available (development), return mock products as a fallback
+        if (config.NODE_ENV !== 'development') {
+            return res.status(503).json({ success: false, message: 'Products are temporarily unavailable.' });
+        }
+
         console.warn('Falling back to mock products for development');
         return res.json({
             success: true,
@@ -118,7 +133,7 @@ exports.getProduct = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -128,7 +143,8 @@ exports.getProduct = async (req, res) => {
 // @access  Public
 exports.getFeaturedProducts = async (req, res) => {
     try {
-        const limit = parseInt(req.query.limit) || 4;
+        const requestedLimit = Number.parseInt(req.query.limit, 10);
+        const limit = Number.isFinite(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 20) : 4;
         const products = await Product.find({ isActive: true, isFeatured: true }).limit(limit);
         
         res.json({
@@ -142,7 +158,7 @@ exports.getFeaturedProducts = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -181,7 +197,7 @@ exports.createProduct = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -224,7 +240,7 @@ exports.updateProduct = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -257,7 +273,7 @@ exports.deleteProduct = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -294,7 +310,7 @@ exports.getProductStats = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };

@@ -24,7 +24,7 @@ exports.getCart = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -56,7 +56,7 @@ exports.addToCart = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -92,7 +92,7 @@ exports.updateCartItem = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -128,7 +128,7 @@ exports.removeFromCart = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -160,7 +160,7 @@ exports.clearCart = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };

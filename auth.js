@@ -751,10 +751,7 @@ async function updateProfile(profileData) {
         
         const updatedUser = await parseApiResponse(response);
         
-        // Update local storage
         authCurrentUser = { ...authCurrentUser, ...updatedUser.data };
-        localStorage.setItem('user', JSON.stringify(authCurrentUser));
-        sessionStorage.setItem('user', JSON.stringify(authCurrentUser));
         
         showNotification('Profile updated successfully!', 'success');
         return true;

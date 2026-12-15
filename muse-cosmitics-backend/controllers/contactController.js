@@ -49,7 +49,7 @@ exports.submitContact = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -87,7 +87,7 @@ exports.getContactMessages = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -121,7 +121,7 @@ exports.markAsRead = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -181,7 +181,7 @@ exports.replyToMessage = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };

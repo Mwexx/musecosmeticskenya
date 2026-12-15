@@ -7,8 +7,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="responsive.css">
     <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
     <!-- Navigation (same as index.html) -->
@@ -23,7 +23,6 @@
             <ul class="nav-menu" id="navMenu">
                 <li><a href="index.html" class="nav-link">Home</a></li>
                 <li><a href="products.html" class="nav-link active">Our Products</a></li>
-                <li><a href="product-details.html" class="nav-link">Product Details</a></li>
                 <li><a href="contact.html" class="nav-link">Contact</a></li>
                 <li><a href="faq.html" class="nav-link">FAQ</a></li>
                 <li><a href="feedback.html" class="nav-link">Reviews</a></li>
@@ -33,11 +32,11 @@
                 </a></li>
                 <li><a href="login.html" class="nav-link" id="authLink">Login</a></li>
             </ul>
-            <div class="hamburger" id="hamburger">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
+            <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+</button>
         </div>
     </nav>
 
@@ -62,12 +61,13 @@
                     </select>
                 </div>
                 <div class="filter-group">
-                    <input type="text" id="searchInput" placeholder="Search products...">
+                    <label class="sr-only" for="searchInput">Search products</label>
+                    <input type="search" id="searchInput" placeholder="Search products..." autocomplete="off">
                 </div>
             </div>
 
             <!-- Products Grid -->
-            <div class="products-grid" id="productsGrid">
+            <div class="products-grid" id="productsGrid" aria-live="polite">
                 <!-- Products will be loaded dynamically -->
             </div>
         </div>

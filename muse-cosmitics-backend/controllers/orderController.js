@@ -13,11 +13,32 @@ exports.createOrder = async (req, res) => {
     try {
         const { items, deliveryAddress, town, county, phone, paymentMethod, deliveryInstructions } = req.body;
         
-        if (!items || items.length === 0) {
+        if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
             return res.status(400).json({
                 success: false,
-                message: 'No items in order.'
+                message: 'Your order must contain between 1 and 50 items.'
             });
+        }
+        if (items.some(item => !item || typeof item !== 'object' || Array.isArray(item))) {
+            return res.status(400).json({ success: false, message: 'One or more order items are invalid.' });
+        }
+
+        if (typeof deliveryAddress !== 'string' || deliveryAddress.trim().length < 5 || deliveryAddress.trim().length > 300) {
+            return res.status(400).json({ success: false, message: 'Enter a valid delivery address.' });
+        }
+
+        if (typeof phone !== 'string' || !/^((\+254)|0)?[17]\d{8}$/.test(phone.replace(/\s/g, ''))) {
+            return res.status(400).json({ success: false, message: 'Enter a valid Kenyan phone number.' });
+        }
+
+        const allowedPaymentMethods = ['mpesa', 'cash', 'bank'];
+        const selectedPaymentMethod = paymentMethod || 'mpesa';
+        if (!allowedPaymentMethods.includes(selectedPaymentMethod)) {
+            return res.status(400).json({ success: false, message: 'Select a valid payment method.' });
+        }
+
+        if (deliveryInstructions && (typeof deliveryInstructions !== 'string' || deliveryInstructions.length > 500)) {
+            return res.status(400).json({ success: false, message: 'Delivery instructions must be 500 characters or fewer.' });
         }
         
         // Validate products and calculate total
@@ -25,6 +46,14 @@ exports.createOrder = async (req, res) => {
         let subtotal = 0;
         
         for (const item of items) {
+            if ((!item.product || !mongoose.Types.ObjectId.isValid(item.product)) &&
+                (typeof item.name !== 'string' || item.name.trim().length < 1 || item.name.length > 120)) {
+                return res.status(400).json({ success: false, message: 'Each item must identify a valid product.' });
+            }
+            if (item.size !== undefined && (typeof item.size !== 'string' || item.size.trim().length > 80)) {
+                return res.status(400).json({ success: false, message: 'Select a valid product size.' });
+            }
+
             const quantity = Number(item.quantity);
             if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
                 return res.status(400).json({
@@ -59,10 +88,13 @@ exports.createOrder = async (req, res) => {
                 });
             }
             
-            const selectedSize = item.size || product.sizes?.[0]?.size || 'Standard';
+            const selectedSize = (typeof item.size === 'string' && item.size.trim()) || product.sizes?.[0]?.size || 'Standard';
             const sizeEntry = Array.isArray(product.sizes)
                 ? product.sizes.find(size => size.size === selectedSize)
                 : null;
+            if (Array.isArray(product.sizes) && product.sizes.length > 0 && !sizeEntry) {
+                return res.status(400).json({ success: false, message: `Select an available size for ${product.name}.` });
+            }
             if (sizeEntry && Number(sizeEntry.stock) >= 0 && Number(sizeEntry.stock) < quantity) {
                 return res.status(400).json({
                     success: false,
@@ -97,7 +129,7 @@ exports.createOrder = async (req, res) => {
         }
         
         // Calculate delivery fee
-        const deliveryFee = subtotal >= 0 ? 0 : 0;
+        const deliveryFee = subtotal >= 1000 ? 0 : 150;
         const total = subtotal + deliveryFee;
         
         // Create order
@@ -105,13 +137,13 @@ exports.createOrder = async (req, res) => {
             orderNumber: generateOrderNumber(),
             user: req.user._id,
             items: orderItems,
-            deliveryAddress,
-            town: town || 'Nakuru',
-            county: county || 'Nakuru',
-            phone,
+            deliveryAddress: deliveryAddress.trim(),
+            town: typeof town === 'string' ? town.trim().slice(0, 80) : 'Nakuru',
+            county: typeof county === 'string' ? county.trim().slice(0, 80) : 'Nakuru',
+            phone: phone.replace(/\s/g, ''),
             email: req.user.email,
-            paymentMethod: paymentMethod || 'mpesa',
-            deliveryInstructions,
+            paymentMethod: selectedPaymentMethod,
+            deliveryInstructions: typeof deliveryInstructions === 'string' ? deliveryInstructions.trim() : '',
             total,
             deliveryFee
         });
@@ -136,7 +168,8 @@ exports.createOrder = async (req, res) => {
             data: {
                 orderId: order._id,
                 orderNumber: order.orderNumber,
-                total
+                total: order.total,
+                deliveryFee: order.deliveryFee
             }
         });
         
@@ -145,7 +178,7 @@ exports.createOrder = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -168,7 +201,7 @@ exports.getUserOrders = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -205,7 +238,7 @@ exports.getOrder = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -245,7 +278,7 @@ exports.getAllOrders = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -296,7 +329,7 @@ exports.updateOrderStatus = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -318,7 +351,7 @@ exports.getOrderStats = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };

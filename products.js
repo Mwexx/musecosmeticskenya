@@ -15,8 +15,6 @@ const productsData = [
             { size: '200ml', price: 120 },
             { size: '400ml', price: 180 }
         ],
-        rating: 4.9,
-        reviews: 142,
         badge: 'Pink Glow'
     },
     {
@@ -34,8 +32,6 @@ const productsData = [
             { size: '200ml', price: 120 },
             { size: '400ml', price: 180 }
         ],
-        rating: 4.8,
-        reviews: 126,
         badge: 'Blue Care'
     },
     {
@@ -53,8 +49,6 @@ const productsData = [
             { size: '200ml', price: 120 },
             { size: '400ml', price: 180 }
         ],
-        rating: 4.9,
-        reviews: 88,
         badge: 'Ocean Luxe'
     },
     {
@@ -70,8 +64,6 @@ const productsData = [
         sizes: [
             { size: '50ml', price: 50 }
         ],
-        rating: 4.7,
-        reviews: 61,
         badge: 'Light Glycerin'
     },
     {
@@ -87,8 +79,6 @@ const productsData = [
         sizes: [
             { size: '50ml', price: 50 }
         ],
-        rating: 4.8,
-        reviews: 79,
         badge: 'Pure Care'
     },
     {
@@ -104,9 +94,7 @@ const productsData = [
         sizes: [
             { size: '50ml', price: 40 }
         ],
-        rating: 4.6,
-        reviews: 54,
-        badge: 'Customer Favorite'
+        badge: 'Milking Jelly'
     }
 ];
 
@@ -136,7 +124,8 @@ function normalizeApiProduct(product) {
 }
 
 function getProductThemeClass(product) {
-    const theme = product.theme || product.category || 'neutral';
+    const requestedTheme = String(product.theme || product.category || 'neutral').toLowerCase();
+    const theme = ['carrot', 'aloe', 'ocean', 'glycerin', 'milking'].includes(requestedTheme) ? requestedTheme : 'neutral';
     return `theme-${theme}`;
 }
 
@@ -145,13 +134,16 @@ function getProductPriceSummary(product) {
         return 'Price on request';
     }
 
-    if (product.sizes.length === 1) {
-        const size = product.sizes[0];
-        return `${size.size} Ksh ${size.price}/=`;
+    const sizes = product.sizes.filter(size => Number.isFinite(Number(size.price)) && Number(size.price) >= 0);
+    if (sizes.length === 0) return 'Price on request';
+
+    if (sizes.length === 1) {
+        const size = sizes[0];
+        return `${window.escapeHTML ? window.escapeHTML(size.size) : size.size} Ksh ${Number(size.price)}/=`;
     }
 
-    const lowest = Math.min(...product.sizes.map(size => size.price));
-    const highest = Math.max(...product.sizes.map(size => size.price));
+    const lowest = Math.min(...sizes.map(size => Number(size.price)));
+    const highest = Math.max(...sizes.map(size => Number(size.price)));
     return `From Ksh ${lowest}/= to Ksh ${highest}/=`;
 }
 
@@ -256,14 +248,17 @@ function renderProducts(products, containerId = 'productsGrid') {
     }
     
     container.innerHTML = products.map(product => {
-        const safeProductId = JSON.stringify(String(product.id));
+        const productId = String(product.id ?? '');
+        const safeProductId = /^[A-Za-z0-9_-]{1,64}$/.test(productId) ? JSON.stringify(productId) : "''";
         const productDetailsUrl = `product-details.html?id=${encodeURIComponent(String(product.id))}`;
+        const escape = value => window.escapeHTML ? window.escapeHTML(value) : String(value ?? '');
+        const image = window.safeImageSource ? window.safeImageSource(product.image) : product.image;
         return `
-        <article class="product-card ${getProductThemeClass(product)}" data-id="${String(product.id)}">
-            <a class="product-image" href="${productDetailsUrl}" aria-label="View details for ${product.name}">
-                <img src="${product.image}" alt="${product.name}" loading="lazy">
+        <article class="product-card ${getProductThemeClass(product)}" data-id="${escape(productId)}">
+            <a class="product-image" href="${productDetailsUrl}" aria-label="View details for ${escape(product.name)}">
+                <img src="${escape(image)}" alt="${escape(product.name)}" loading="lazy">
                 <div class="product-overlay">
-                    ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
+                    ${product.badge ? `<span class="product-badge">${escape(product.badge)}</span>` : ''}
                     <div class="overlay-copy">
                         <strong>Tap to view</strong>
                         <span>Add to cart from product details</span>
@@ -271,12 +266,13 @@ function renderProducts(products, containerId = 'productsGrid') {
                 </div>
             </a>
             <div class="product-info">
-                <div class="product-category">${product.category}</div>
-                <h3 class="product-name">${product.name}</h3>
-                <p class="product-description-snippet">${product.description}</p>
+                <div class="product-category">${escape(product.category)}</div>
+                <h3 class="product-name">${escape(product.name)}</h3>
+                <p class="product-description-snippet">${escape(product.description)}</p>
                 <div class="product-rating">
-                    ${renderStars(product.rating)}
-                    <span>(${product.reviews})</span>
+                    ${Number(product.reviews) > 0
+                        ? `${renderStars(product.rating)}<span>(${Number(product.reviews)})</span>`
+                        : '<span class="product-no-reviews">No reviews yet</span>'}
                 </div>
                 <div class="product-price">
                     ${getProductPriceSummary(product)}
@@ -320,19 +316,22 @@ function loadProductDetails(productId) {
 function showSizeOptions(productId) {
     const product = getCatalogProductById(productId);
     if (!product) return;
+
+    const escape = value => window.escapeHTML ? window.escapeHTML(value) : String(value ?? '');
+    const safeProductId = /^[A-Za-z0-9_-]{1,64}$/.test(String(product.id)) ? String(product.id) : '';
     
     const modal = document.createElement('div');
     modal.className = 'modal';
     modal.innerHTML = `
         <div class="modal-content">
-            <span class="close-modal" onclick="closeModal()">&times;</span>
-            <h3>Choose a size for ${product.name}</h3>
+            <button class="close-modal" type="button" aria-label="Close size options">&times;</button>
+            <h3>Choose a size for ${escape(product.name)}</h3>
             <div class="size-options">
                 ${product.sizes.map(s => `
-                    <div class="size-option" onclick='selectSize(${JSON.stringify(String(product.id))}, ${JSON.stringify(String(s.size))}, ${s.price})'>
-                        <span>${s.size}</span>
-                        <span>Ksh ${s.price}/=</span>
-                    </div>
+                    <button class="size-option" type="button" data-product-id="${escape(safeProductId)}" data-size="${escape(s.size)}" data-price="${Number(s.price) || 0}">
+                        <span>${escape(s.size)}</span>
+                        <span>Ksh ${Number(s.price) || 0}/=</span>
+                    </button>
                 `).join('')}
             </div>
         </div>
@@ -340,6 +339,10 @@ function showSizeOptions(productId) {
     
     document.body.appendChild(modal);
     modal.classList.add('active');
+    modal.querySelector('.close-modal')?.addEventListener('click', closeModal);
+    modal.querySelectorAll('.size-option').forEach(option => {
+        option.addEventListener('click', () => selectSize(option.dataset.productId, option.dataset.size, Number(option.dataset.price)));
+    });
 }
 
 function selectSize(productId, size, price) {
@@ -395,28 +398,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
     
-    // Product details page
-    const productDetailsContainer = document.getElementById('productDetails');
-    if (productDetailsContainer) {
-        const urlParams = new URLSearchParams(window.location.search);
-        const productId = urlParams.get('id');
-        const localProduct = loadProductDetails(productId);
-        
-        if (localProduct) {
-            renderProductDetails(localProduct);
-        } else {
-            productDetailsContainer.innerHTML = '<p>Product not found</p>';
-        }
-
-        loadProductsFromApi().then((catalog) => {
-            activeProducts = catalog;
-            window.activeProducts = activeProducts;
-            const product = loadProductDetails(productId);
-            if (product) {
-                renderProductDetails(product);
-            }
-        });
-    }
 });
 
 // Export functions

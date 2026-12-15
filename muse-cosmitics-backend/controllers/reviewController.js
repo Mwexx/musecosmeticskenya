@@ -1,5 +1,6 @@
 const Review = require('../models/Review');
 const Order = require('../models/Order');
+const mongoose = require('mongoose');
 
 // @desc    Get product reviews
 // @route   GET /api/v1/reviews/product/:productId
@@ -8,8 +9,16 @@ exports.getProductReviews = async (req, res) => {
     try {
         const { productId } = req.params;
         const { page = 1, limit = 10 } = req.query;
-        
-        const result = await Review.getProductReviews(productId, parseInt(limit), parseInt(page));
+
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return res.status(400).json({ success: false, message: 'Invalid product id.' });
+        }
+
+        const requestedLimit = Number.parseInt(limit, 10);
+        const requestedPage = Number.parseInt(page, 10);
+        const pageLimit = Number.isFinite(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 50) : 10;
+        const pageNumber = Number.isFinite(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
+        const result = await Review.getProductReviews(productId, pageLimit, pageNumber);
         
         res.json({
             success: true,
@@ -21,7 +30,7 @@ exports.getProductReviews = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -73,7 +82,7 @@ exports.createReview = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -113,7 +122,7 @@ exports.updateReview = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -147,7 +156,7 @@ exports.deleteReview = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -179,7 +188,7 @@ exports.markHelpful = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };
@@ -208,7 +217,7 @@ exports.deleteReviewAdmin = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error.',
-            error: error.message
+            error: 'An unexpected error occurred.'
         });
     }
 };

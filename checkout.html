@@ -7,7 +7,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="responsive.css">
     <link rel="stylesheet" href="animations.css">
     <style>
         .checkout-section {
@@ -162,6 +161,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
     <!-- Navigation -->
@@ -181,11 +181,11 @@
                     <span class="cart-count" id="cartCount">0</span>
                 </a></li>
             </ul>
-            <div class="hamburger" id="hamburger">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
+            <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+</button>
         </div>
     </nav>
 
@@ -265,7 +265,7 @@
                                 <div class="payment-option active" onclick="selectPayment(this, 'mpesa')">
                                     <input type="radio" name="payment" value="mpesa" checked>
                                     <i class="fas fa-mobile-alt payment-icon"></i>
-                                    <label>M-Pesa (Lipa Na M-Pesa)</label>
+                                    <label>M-Pesa</label>
                                 </div>
                                 <div class="payment-option" onclick="selectPayment(this, 'cash')">
                                     <input type="radio" name="payment" value="cash">
@@ -278,6 +278,7 @@
                                     <label>Bank Transfer</label>
                                 </div>
                             </div>
+                            <p class="payment-help">No online payment is taken here. We’ll confirm payment and delivery with you using the contact details above.</p>
                         </div>
 
                         <button type="submit" class="btn btn-primary btn-place-order">
@@ -340,18 +341,19 @@
             }
             
             const subtotal = getCartTotal();
-            const delivery = subtotal > 0 ? 0 : 0;
+            const delivery = subtotal >= 1000 ? 0 : (subtotal > 0 ? 150 : 0);
             const total = subtotal + delivery;
+            const escape = window.escapeHTML || (value => String(value ?? '').replace(/[&<>\"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' })[char]));
             
             container.innerHTML = cart.map(item => `
                 <div class="summary-item">
                     <div>
-                        <div style="font-weight: 600;">${item.name}</div>
+                        <div style="font-weight: 600;">${escape(item.name)}</div>
                         <div style="font-size: 0.85rem; color: var(--text-light);">
-                            ${item.size} x ${item.quantity}
+                            ${escape(item.size)} x ${Number(item.quantity) || 0}
                         </div>
                     </div>
-                    <div>Ksh ${item.price * item.quantity}/=</div>
+                    <div>Ksh ${(Number(item.price) || 0) * (Number(item.quantity) || 0)}/=</div>
                 </div>
             `).join('');
             
@@ -429,10 +431,11 @@
 
         // Initialize
         document.addEventListener('DOMContentLoaded', async () => {
+            if (window.authStatusReady) await window.authStatusReady;
             await loadOrderSummary();
             
             // Load user data if logged in
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const user = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() || {} : {};
             if (user.name) {
                 const names = user.name.split(' ');
                 document.getElementById('firstName').value = names[0] || '';

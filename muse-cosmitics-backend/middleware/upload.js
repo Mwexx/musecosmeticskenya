@@ -11,18 +11,23 @@ const storage = process.env.VERCEL
             cb(null, config.UPLOAD_PATH);
         },
         filename: (req, file, cb) => {
-            const uniqueName = randomUUID() + path.extname(file.originalname);
+            const uniqueName = randomUUID() + path.extname(file.originalname).toLowerCase();
             cb(null, uniqueName);
         }
     });
 
-// File filter
+// Accept only matching image extensions and MIME types.
 const fileFilter = (req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|gif|webp/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype);
-    
-    if (extname && mimetype) {
+    const allowedTypes = {
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+        '.gif': 'image/gif',
+        '.webp': 'image/webp'
+    };
+    const extension = path.extname(file.originalname || '').toLowerCase();
+
+    if (allowedTypes[extension] === String(file.mimetype || '').toLowerCase()) {
         cb(null, true);
     } else {
         cb(new Error('Only image files are allowed!'), false);

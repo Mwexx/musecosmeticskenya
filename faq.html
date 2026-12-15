@@ -7,7 +7,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="responsive.css">
     <link rel="stylesheet" href="animations.css">
     <style>
         .faq-section {
@@ -84,7 +83,7 @@
         .faq-question:hover {
             background: var(--light-color);
         }
-        .faq-question h3 {
+        .faq-question-text {
             font-family: var(--font-secondary);
             font-size: 1.2rem;
             color: var(--dark-color);
@@ -162,7 +161,7 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
         @media screen and (max-width: 768px) {
-            .faq-question h3 {
+            .faq-question-text {
                 font-size: 1rem;
             }
             .still-questions h3 {
@@ -170,6 +169,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
     <!-- Navigation -->
@@ -192,11 +192,11 @@
                 </a></li>
                 <li><a href="login.html" class="nav-link" id="authLink">Login</a></li>
             </ul>
-            <div class="hamburger" id="hamburger">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
+            <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+</button>
         </div>
     </nav>
 
@@ -211,29 +211,30 @@
             <div class="faq-container">
                 <!-- Search -->
                 <div class="faq-search">
-                    <input type="text" id="faqSearch" placeholder="Search for answers...">
+                    <label class="sr-only" for="faqSearch">Search frequently asked questions</label>
+                    <input type="search" id="faqSearch" placeholder="Search for answers...">
                     <i class="fas fa-search"></i>
                 </div>
                 
                 <!-- Categories -->
                 <div class="faq-categories">
-                    <button class="faq-category-btn active" onclick="filterFAQ('all')">All</button>
-                    <button class="faq-category-btn" onclick="filterFAQ('products')">Products</button>
-                    <button class="faq-category-btn" onclick="filterFAQ('orders')">Orders & Delivery</button>
-                    <button class="faq-category-btn" onclick="filterFAQ('payment')">Payment</button>
-                    <button class="faq-category-btn" onclick="filterFAQ('general')">General</button>
+                    <button type="button" class="faq-category-btn active" data-faq-category="all" aria-pressed="true">All</button>
+                    <button type="button" class="faq-category-btn" data-faq-category="products" aria-pressed="false">Products</button>
+                    <button type="button" class="faq-category-btn" data-faq-category="orders" aria-pressed="false">Orders & Delivery</button>
+                    <button type="button" class="faq-category-btn" data-faq-category="payment" aria-pressed="false">Payment</button>
+                    <button type="button" class="faq-category-btn" data-faq-category="general" aria-pressed="false">General</button>
                 </div>
                 
                 <!-- FAQ List -->
                 <div class="faq-list" id="faqList">
                     <!-- Products -->
                     <div class="faq-item" data-category="products">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>What ingredients are used in your products?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
-                            <p>We use only high-quality, natural ingredients in all our products. Our formulations include:</p>
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-1">
+                            <span class="faq-question-text">What ingredients are used in your products?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-1">
+                            <p>Ingredients vary by product. Check the product label for the full list, or contact us if you have a specific ingredient question.</p>
                             <ul>
                                 <li>Pure Cocoa Butter</li>
                                 <li>Natural Aloe Vera Extract</li>
@@ -242,47 +243,47 @@
                                 <li>Vitamin E</li>
                                 <li>Natural Essential Oils</li>
                             </ul>
-                            <p>All our products are free from harmful chemicals and are safe for daily use.</p>
+                            <p>If you have sensitive skin or an allergy, review the full ingredient list and patch test before use.</p>
                         </div>
                     </div>
                     
                     <div class="faq-item" data-category="products">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>Are your products suitable for sensitive skin?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
-                            <p>Yes! We have several products specifically designed for sensitive skin, including our Aloe Vera Calm Lotion, Pure Glycerin, and Milking Jelly. However, we always recommend doing a patch test before using any new product.</p>
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-2">
+                            <span class="faq-question-text">Are your products suitable for sensitive skin?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-2">
+                            <p>Some customers with sensitive skin choose our Aloe Vera Calm Lotion, Pure Glycerin, or Milking Jelly. Check each products ingredients and patch test before trying a new formula.</p>
                         </div>
                     </div>
                     
                     <div class="faq-item" data-category="products">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>What's the difference between lotion and jelly?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-3">
+                            <span class="faq-question-text">What's the difference between lotion and jelly?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-3">
                             <p>Our lotions are lighter and absorb quickly into the skin, making them perfect for daily use. Our milking jelly gives a soft protective finish, while glycerin helps lock in moisture without feeling heavy.</p>
                         </div>
                     </div>
                     
                     <!-- Orders & Delivery -->
                     <div class="faq-item" data-category="orders">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>Do you offer free delivery?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-4">
+                            <span class="faq-question-text">Do you offer free delivery?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-4">
                             <p>Yes! We offer free delivery within Nakuru County for orders above Ksh 1,000. For orders below this amount, a delivery fee of Ksh 150 applies.</p>
                         </div>
                     </div>
                     
                     <div class="faq-item" data-category="orders">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>How long does delivery take?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-5">
+                            <span class="faq-question-text">How long does delivery take?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-5">
                             <p>Delivery times vary by location:</p>
                             <ul>
                                 <li><strong>Nakuru Town:</strong> Same day or next day delivery</li>
@@ -293,22 +294,22 @@
                     </div>
                     
                     <div class="faq-item" data-category="orders">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>Can I track my order?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
-                            <p>Yes! Once your order is dispatched, you'll receive an SMS with a tracking number. You can also check your order status by logging into your account dashboard.</p>
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-6">
+                            <span class="faq-question-text">Can I track my order?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-6">
+                            <p>You can check your order status in your account dashboard. Contact our team for an update and we will be happy to help.</p>
                         </div>
                     </div>
                     
                     <!-- Payment -->
                     <div class="faq-item" data-category="payment">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>What payment methods do you accept?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-7">
+                            <span class="faq-question-text">What payment methods do you accept?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-7">
                             <p>We accept multiple payment methods for your convenience:</p>
                             <ul>
                                 <li>M-Pesa (Lipa Na M-Pesa)</li>
@@ -319,32 +320,32 @@
                     </div>
                     
                     <div class="faq-item" data-category="payment">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>Is it safe to pay with M-Pesa?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-8">
+                            <span class="faq-question-text">Is it safe to pay with M-Pesa?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-8">
                             <p>Absolutely! M-Pesa is one of the safest payment methods in Kenya. You'll receive a confirmation SMS for every transaction, and we never store your M-Pesa details on our servers.</p>
                         </div>
                     </div>
                     
                     <!-- General -->
                     <div class="faq-item" data-category="general">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>Where are you located?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-9">
+                            <span class="faq-question-text">Where are you located?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-9">
                             <p>We are located in Kiamunyi, Nakuru County, approximately 10 km from Nakuru Town. You can visit our store during business hours or shop online for delivery.</p>
                         </div>
                     </div>
                     
                     <div class="faq-item" data-category="general">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>What are your business hours?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-10">
+                            <span class="faq-question-text">What are your business hours?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-10">
                             <p>Our business hours are:</p>
                             <ul>
                                 <li>Monday - Friday: 8:00 AM - 6:00 PM</li>
@@ -356,12 +357,12 @@
                     </div>
                     
                     <div class="faq-item" data-category="general">
-                        <div class="faq-question" onclick="toggleFAQ(this)">
-                            <h3>Do you offer bulk orders or wholesale?</h3>
-                            <div class="faq-icon"><i class="fas fa-chevron-down"></i></div>
-                        </div>
-                        <div class="faq-answer">
-                            <p>Yes! We offer special pricing for bulk orders and wholesale customers. Please contact us at sales@musecosmetics.co.ke or call +254 7XX XXX XXX for wholesale inquiries.</p>
+                        <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-11">
+                            <span class="faq-question-text">Do you offer bulk orders or wholesale?</span>
+                            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                        </button>
+                        <div class="faq-answer" id="faq-answer-11">
+                            <p>Yes! We offer special pricing for bulk orders and wholesale customers. Please contact us at sales@musecosmetics.co.ke or call +254 784 268 383 for wholesale inquiries.</p>
                         </div>
                     </div>
                 </div>
@@ -389,55 +390,48 @@
 
     <script src="main.js"></script>
     <script>
-        function toggleFAQ(element) {
-            const item = element.parentElement;
-            const isActive = item.classList.contains('active');
-            
-            // Close all FAQs
-            document.querySelectorAll('.faq-item').forEach(faq => {
-                faq.classList.remove('active');
-            });
-            
-            // Open clicked if it wasn't active
-            if (!isActive) {
-                item.classList.add('active');
-            }
-        }
-        
-        function filterFAQ(category) {
-            // Update buttons
-            document.querySelectorAll('.faq-category-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            event.target.classList.add('active');
-            
-            // Filter items
-            const items = document.querySelectorAll('.faq-item');
-            items.forEach(item => {
-                if (category === 'all' || item.dataset.category === category) {
-                    item.style.display = 'block';
-                } else {
-                    item.style.display = 'none';
+        let activeFaqCategory = 'all';
+
+        function updateFaqList() {
+            const searchTerm = document.getElementById('faqSearch').value.trim().toLocaleLowerCase();
+            document.querySelectorAll('.faq-item').forEach(item => {
+                const matchesCategory = activeFaqCategory === 'all' || item.dataset.category === activeFaqCategory;
+                const searchableText = item.textContent.toLocaleLowerCase();
+                const isVisible = matchesCategory && searchableText.includes(searchTerm);
+                item.style.display = isVisible ? '' : 'none';
+                if (!isVisible) {
+                    item.classList.remove('active');
+                    item.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
                 }
             });
         }
-        
-        // Search functionality
-        document.getElementById('faqSearch').addEventListener('input', (e) => {
-            const searchTerm = e.target.value.toLowerCase();
-            const items = document.querySelectorAll('.faq-item');
-            
-            items.forEach(item => {
-                const question = item.querySelector('h3').textContent.toLowerCase();
-                const answer = item.querySelector('.faq-answer').textContent.toLowerCase();
-                
-                if (question.includes(searchTerm) || answer.includes(searchTerm)) {
-                    item.style.display = 'block';
-                } else {
-                    item.style.display = 'none';
-                }
+
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.closest('.faq-item');
+                const shouldOpen = !item.classList.contains('active');
+                document.querySelectorAll('.faq-item').forEach(other => {
+                    other.classList.remove('active');
+                    other.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+                });
+                item.classList.toggle('active', shouldOpen);
+                button.setAttribute('aria-expanded', String(shouldOpen));
             });
         });
+
+        document.querySelectorAll('[data-faq-category]').forEach(button => {
+            button.addEventListener('click', () => {
+                activeFaqCategory = button.dataset.faqCategory;
+                document.querySelectorAll('[data-faq-category]').forEach(filter => {
+                    const selected = filter === button;
+                    filter.classList.toggle('active', selected);
+                    filter.setAttribute('aria-pressed', String(selected));
+                });
+                updateFaqList();
+            });
+        });
+
+        document.getElementById('faqSearch').addEventListener('input', updateFaqList);
     </script>
 </body>
 </html>

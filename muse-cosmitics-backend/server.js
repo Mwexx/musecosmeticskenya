@@ -94,8 +94,8 @@ app.use(cors({
         return callback(null, false);
     },
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token']
 }));
 
 // Rate limiting
@@ -198,7 +198,7 @@ app.use((err, req, res, next) => {
     // Default error
     res.status(err.status || 500).json({
         success: false,
-        message: err.message || 'Server error',
+        message: config.NODE_ENV === 'development' ? (err.message || 'Server error') : 'Server error',
         ...(config.NODE_ENV === 'development' && { stack: err.stack })
     });
 });

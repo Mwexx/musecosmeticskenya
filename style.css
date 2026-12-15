@@ -1,32 +1,19 @@
 /* ===== CSS Variables ===== */
 :root {
-    --primary-color: #d4a574;
-    --secondary-color: #8b6f4e;
-    --accent-color: #f4e4c9;
-    --dark-color: #2c1810;
-    --light-color: #faf7f2;
-    --text-color: #333;
-    --text-light: #666;
+    --primary-color: #b77a5c;
+    --secondary-color: #805942;
+    --accent-color: #f3e3db;
+    --dark-color: #30241f;
+    --light-color: #fbf7f4;
+    --text-color: #3b302b;
+    --text-light: #796d67;
     --white: #ffffff;
-    --shadow: 0 5px 20px rgba(0,0,0,0.1);
-    --shadow-hover: 0 10px 30px rgba(0,0,0,0.15);
-    --transition: all 0.3s ease;
-    --border-radius: 10px;
+    --shadow: 0 12px 32px rgba(63, 42, 31, 0.08);
+    --shadow-hover: 0 18px 42px rgba(63, 42, 31, 0.14);
+    --transition: 220ms ease;
+    --border-radius: 18px;
     --font-primary: 'Poppins', sans-serif;
     --font-secondary: 'Playfair Display', serif;
-}
-
-/* Dark Mode Variables */
-[data-theme="dark"] {
-    --primary-color: #c4956a;
-    --secondary-color: #9b7f5e;
-    --accent-color: #3d3229;
-    --dark-color: #f4e4c9;
-    --light-color: #1a1a1a;
-    --text-color: #e0e0e0;
-    --text-light: #b0b0b0;
-    --white: #2d2d2d;
-    --shadow: 0 5px 20px rgba(0,0,0,0.3);
 }
 
 /* ===== Reset & Base Styles ===== */
@@ -43,7 +30,7 @@ html {
 body {
     font-family: var(--font-primary);
     color: var(--text-color);
-    background: linear-gradient(180deg, #fffaf4 0%, #f4ede4 100%);
+    background: #fbf7f4;
     line-height: 1.6;
     overflow-x: hidden;
     transition: var(--transition);
@@ -71,32 +58,6 @@ ul {
     padding: 0 20px;
 }
 
-/* ===== Theme Toggle ===== */
-.theme-toggle {
-    position: fixed;
-    top: 100px;
-    right: 20px;
-    z-index: 1001;
-}
-
-.theme-toggle button {
-    background: var(--primary-color);
-    color: var(--white);
-    border: none;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 1.2rem;
-    box-shadow: var(--shadow);
-    transition: var(--transition);
-}
-
-.theme-toggle button:hover {
-    transform: rotate(180deg);
-    box-shadow: var(--shadow-hover);
-}
-
 /* ===== Navigation ===== */
 .navbar {
     position: fixed;
@@ -108,10 +69,6 @@ ul {
     box-shadow: var(--shadow);
     z-index: 1000;
     transition: var(--transition);
-}
-
-[data-theme="dark"] .navbar {
-    background: rgba(45, 45, 45, 0.95);
 }
 
 .nav-container {
@@ -834,139 +791,15 @@ ul {
     color: var(--text-light);
 }
 
-/* ===== Testimonials ===== */
-.testimonials {
-    padding: 100px 0;
-    background: var(--white);
-}
-
-.testimonials-slider {
-    max-width: 800px;
-    margin: 0 auto;
-    position: relative;
-    overflow: hidden;
-}
-
-.testimonial-slide {
-    display: none;
-    animation: fadeIn 0.5s ease;
-}
-
-.testimonial-slide.active {
-    display: block;
-}
-
 @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
-}
-
-.testimonial-content {
-    text-align: center;
-    padding: 40px;
 }
 
 .stars {
     color: #ffc107;
     margin-bottom: 20px;
     font-size: 1.2rem;
-}
-
-.testimonial-content p {
-    font-size: 1.2rem;
-    font-style: italic;
-    margin-bottom: 30px;
-    color: var(--text-color);
-    line-height: 1.8;
-}
-
-.testimonial-author {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
-}
-
-.testimonial-author img {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.testimonial-author h4 {
-    color: var(--dark-color);
-    margin-bottom: 5px;
-}
-
-.testimonial-author span {
-    color: var(--text-light);
-    font-size: 0.9rem;
-}
-
-.slider-dots {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 30px;
-}
-
-.slider-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--primary-color);
-    opacity: 0.3;
-    cursor: pointer;
-    transition: var(--transition);
-}
-
-.slider-dot.active {
-    opacity: 1;
-}
-
-/* ===== Newsletter ===== */
-.newsletter {
-    padding: 80px 0;
-    background: var(--primary-color);
-    color: var(--white);
-}
-
-.newsletter-content {
-    text-align: center;
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-.newsletter h2 {
-    font-family: var(--font-secondary);
-    font-size: 2.5rem;
-    margin-bottom: 15px;
-}
-
-.newsletter p {
-    margin-bottom: 30px;
-    font-size: 1.1rem;
-}
-
-.newsletter-form {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-}
-
-.newsletter-form input {
-    flex: 1;
-    padding: 15px 25px;
-    border: none;
-    border-radius: 30px;
-    font-size: 1rem;
-    outline: none;
-}
-
-.newsletter-form .btn {
-    background: var(--dark-color);
-    color: var(--white);
 }
 
 /* ===== Footer ===== */
@@ -1078,10 +911,6 @@ ul {
 .whatsapp-float:hover {
     transform: scale(1.1);
     box-shadow: 0 15px 30px rgba(37, 211, 102, 0.4);
-}
-
-.theme-toggle button {
-    border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 @keyframes pulse {
