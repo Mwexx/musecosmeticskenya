@@ -43,10 +43,6 @@ function loadCart() {
     backfillCartProductIds();
 }
 
-function getAuthToken() {
-    return null;
-}
-
 function isAuthenticatedUser() {
     return typeof window.isLoggedIn === 'function' ? window.isLoggedIn() : false;
 }
@@ -71,10 +67,6 @@ function normalizeCatalogProduct(product) {
 
 function isMongoObjectId(value) {
     return typeof value === 'string' && /^[a-f\d]{24}$/i.test(value);
-}
-
-function isJwtToken(value) {
-    return typeof value === 'string' && value.split('.').length === 3;
 }
 
 function normalizeStoredCartItem(item) {
@@ -439,7 +431,6 @@ window.loadCart = loadCart;
 window.saveCart = saveCart;
 window.renderCart = renderCart;
 window.loadProductCatalog = loadProductCatalog;
-window.getAuthToken = getAuthToken;
 // Export functions
 window.addToCart = addToCart;
 window.removeFromCart = removeFromCart;

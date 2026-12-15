@@ -6,35 +6,37 @@ const User = require('../models/User');
 const AUTH_COOKIE_NAME = 'token';
 const CSRF_COOKIE_NAME = 'csrfToken';
 
-function getCookieOptions() {
-    return {
+function getCookieOptions(persistent = true) {
+    const options = {
         httpOnly: true,
         secure: config.NODE_ENV === 'production',
         sameSite: 'lax',
-        path: '/',
-        maxAge: config.JWT_COOKIE_EXPIRE * 24 * 60 * 60 * 1000
+        path: '/'
     };
+    if (persistent) options.maxAge = config.JWT_COOKIE_EXPIRE * 24 * 60 * 60 * 1000;
+    return options;
 }
 
-function getCsrfCookieOptions() {
-    return {
+function getCsrfCookieOptions(persistent = true) {
+    const options = {
         httpOnly: false,
         secure: config.NODE_ENV === 'production',
         sameSite: 'lax',
-        path: '/',
-        maxAge: config.JWT_COOKIE_EXPIRE * 24 * 60 * 60 * 1000
+        path: '/'
     };
+    if (persistent) options.maxAge = config.JWT_COOKIE_EXPIRE * 24 * 60 * 60 * 1000;
+    return options;
 }
 
-function issueCsrfToken(res) {
+function issueCsrfToken(res, persistent = true) {
     const csrfToken = crypto.randomBytes(32).toString('hex');
-    res.cookie(CSRF_COOKIE_NAME, csrfToken, getCsrfCookieOptions());
+    res.cookie(CSRF_COOKIE_NAME, csrfToken, getCsrfCookieOptions(persistent));
     return csrfToken;
 }
 
-function setAuthCookies(res, token) {
-    res.cookie(AUTH_COOKIE_NAME, token, getCookieOptions());
-    return issueCsrfToken(res);
+function setAuthCookies(res, token, persistent = true) {
+    res.cookie(AUTH_COOKIE_NAME, token, getCookieOptions(persistent));
+    return issueCsrfToken(res, persistent);
 }
 
 function clearAuthCookies(res) {

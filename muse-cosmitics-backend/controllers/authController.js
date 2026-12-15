@@ -143,6 +143,7 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => {
     try {
         const { email, password } = req.body;
+        const remember = typeof req.body.remember === 'boolean' ? req.body.remember : true;
         const normalizedEmail = normalizeLoginIdentifier(email);
         
         // Validate email & password
@@ -182,7 +183,7 @@ exports.login = async (req, res) => {
         
         // Generate token
         const token = user.getSignedJwtToken();
-        setAuthCookies(res, token);
+        setAuthCookies(res, token, remember);
         
         res.json({
             success: true,

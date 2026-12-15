@@ -209,14 +209,6 @@ async function checkAuthStatus() {
     }
 }
 
-function isJwtToken(value) {
-    return typeof value === 'string' && value.split('.').length === 3;
-}
-
-function isLegacyFallbackSession(token, user) {
-    return !isJwtToken(token) && Boolean(user && typeof user.id === 'string' && user.id.startsWith('local-'));
-}
-
 function clearLegacyFallbackAuth() {
     localStorage.removeItem('token');
     localStorage.removeItem('authToken');

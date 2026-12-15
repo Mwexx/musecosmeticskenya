@@ -46,7 +46,8 @@ exports.createOrder = async (req, res) => {
         let subtotal = 0;
         
         for (const item of items) {
-            if ((!item.product || !mongoose.Types.ObjectId.isValid(item.product)) &&
+            const hasValidProductId = typeof item.product === 'string' && mongoose.Types.ObjectId.isValid(item.product);
+            if (!hasValidProductId &&
                 (typeof item.name !== 'string' || item.name.trim().length < 1 || item.name.length > 120)) {
                 return res.status(400).json({ success: false, message: 'Each item must identify a valid product.' });
             }
@@ -64,7 +65,7 @@ exports.createOrder = async (req, res) => {
 
             let product = null;
 
-            if (item.product && mongoose.Types.ObjectId.isValid(item.product)) {
+            if (hasValidProductId) {
                 product = await Product.findById(item.product);
             }
 

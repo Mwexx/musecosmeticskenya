@@ -2,7 +2,6 @@
 
 // ===== Global Variables =====
 let authCurrentUser = null;
-let authToken = null;
 const AUTH_API_BASE_URL = getApiBaseUrl();
 
 function getApiBaseUrl() {
@@ -67,7 +66,6 @@ async function checkAuthStatus() {
     if (typeof window.refreshAuthStatus === 'function') {
         const isLoggedIn = await window.refreshAuthStatus();
         authCurrentUser = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
-        authToken = isLoggedIn ? 'cookie-session' : null;
         updateAuthUI(Boolean(authCurrentUser));
         return Boolean(authCurrentUser);
     }
@@ -76,12 +74,10 @@ async function checkAuthStatus() {
         const response = await authFetch('/auth/me', { method: 'GET' });
         const result = await parseApiResponse(response);
         authCurrentUser = result.data || null;
-        authToken = authCurrentUser ? 'cookie-session' : null;
         updateAuthUI(Boolean(authCurrentUser));
         return Boolean(authCurrentUser);
     } catch (error) {
         authCurrentUser = null;
-        authToken = null;
         updateAuthUI(false);
         return false;
     }
@@ -165,7 +161,7 @@ async function handleLogin(e) {
     
     const email = document.getElementById('email')?.value.trim();
     const password = document.getElementById('password')?.value;
-    const remember = document.getElementById('remember')?.checked || false;
+    const remember = Boolean(document.getElementById('remember')?.checked);
     
     // Validation
     if (!email || !password) {
@@ -191,14 +187,15 @@ async function handleLogin(e) {
             },
             body: JSON.stringify({
                 email: email,
-                password: password
+                password: password,
+                remember
             })
         });
 
         const result = await parseApiResponse(response);
         
         // Save authentication data
-        saveAuthData(result.data.user, remember);
+        saveAuthData(result.data.user);
         
         // Show success
         showNotification(result.message || 'Login successful! Welcome back.', 'success');
@@ -211,16 +208,6 @@ async function handleLogin(e) {
         
     } catch (error) {
         console.error('Login error:', error);
-        if (shouldUseLocalAuthFallback(error)) {
-            const fallbackUser = buildFallbackUser(email);
-            saveAuthData(fallbackUser, true);
-            showNotification('Login successful! Welcome back.', 'success');
-
-            setTimeout(() => {
-                window.location.href = resolveAppUrl(fallbackUser.role === 'admin' ? 'admin.html' : 'dashboard.html');
-            }, 1000);
-            return;
-        }
         showNotification(error.message || 'Invalid credentials. Please try again.', 'error');
         
         // Reset button
@@ -283,25 +270,6 @@ async function handleSignup(e) {
         
     } catch (error) {
         console.error('Signup error:', error);
-        if (shouldUseLocalAuthFallback(error)) {
-            const fallbackUser = {
-                id: `local-${Date.now()}`,
-                name: `${formData.firstName} ${formData.lastName}`.trim(),
-                email: formData.email,
-                phone: formData.phone,
-                role: 'customer',
-                avatar: 'default-avatar.jpg',
-                isVerified: true
-            };
-
-            saveAuthData(fallbackUser, true);
-            showNotification('Account created successfully!', 'success');
-
-            setTimeout(() => {
-                window.location.href = resolveAppUrl('dashboard.html');
-            }, 1500);
-            return;
-        }
         showNotification(error.message || 'Failed to create account. Please try again.', 'error');
         
         // Reset button
@@ -425,7 +393,6 @@ function logout() {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('authToken');
     sessionStorage.removeItem('user');
-    authToken = null;
     authCurrentUser = null;
     
     showNotification('You have been logged out successfully', 'success');
@@ -436,8 +403,7 @@ function logout() {
 }
 
 // ===== Save Authentication Data =====
-function saveAuthData(user, remember) {
-    authToken = 'cookie-session';
+function saveAuthData(user) {
     authCurrentUser = user;
 }
 
@@ -601,19 +567,6 @@ function requireAdmin() {
         return false;
     }
     return true;
-}
-
-// ===== Get Auth Token =====
-function getAuthToken() {
-    return authToken;
-}
-
-function isJwtToken(value) {
-    return typeof value === 'string' && value.split('.').length === 3;
-}
-
-function isLegacyFallbackSession(token, user) {
-    return !isJwtToken(token) && Boolean(user && typeof user.id === 'string' && user.id.startsWith('local-'));
 }
 
 function clearLegacyFallbackAuth() {
@@ -871,51 +824,6 @@ function resolveAppUrl(path) {
     }
 }
 
-function shouldUseLocalAuthFallback(error = null) {
-    if (!window.location.hostname.includes('vercel.app')) {
-        return false;
-    }
-
-    if (!error) {
-        return false;
-    }
-
-    const message = String(error.message || '');
-    const status = Number(error.status || 0);
-
-    if (status >= 400 && status < 500) {
-        return false;
-    }
-
-    return error.name === 'AbortError' || /failed to fetch|networkerror|load failed|request failed/i.test(message) || status >= 500;
-}
-
-function generateFallbackToken(user) {
-    return btoa(JSON.stringify({
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        ts: Date.now()
-    }));
-}
-
-function buildFallbackUser(email) {
-    const normalizedEmail = String(email || '').toLowerCase();
-
-    const derivedName = normalizedEmail.split('@')[0]
-        .replace(/[._-]+/g, ' ')
-        .replace(/\b\w/g, char => char.toUpperCase()) || 'Customer';
-
-    return {
-        id: `local-${Date.now()}`,
-        name: derivedName,
-        email: normalizedEmail,
-        phone: '0712345678',
-        role: 'customer',
-        avatar: 'default-avatar.jpg',
-        isVerified: true
-    };
-}
 // ===== Show Notification =====
 function showNotification(message, type = 'info') {
     // Remove existing notifications
@@ -966,7 +874,6 @@ window.isLoggedIn = isLoggedIn;
 window.isAdmin = isAdmin;
 window.requireAuth = requireAuth;
 window.requireAdmin = requireAdmin;
-window.getAuthToken = getAuthToken;
 window.getAuthHeaders = getAuthHeaders;
 window.authFetch = authFetch;
 window.updateProfile = updateProfile;

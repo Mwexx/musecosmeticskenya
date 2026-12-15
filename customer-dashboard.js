@@ -38,10 +38,6 @@ function getApiBaseUrl() {
     return '/api/v1';
 }
 
-function getAuthToken() {
-    return null;
-}
-
 function getCurrentUser() {
     return typeof window.getCurrentUser === 'function' ? window.getCurrentUser() || {} : {};
 }
