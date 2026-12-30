@@ -6,6 +6,8 @@ const safeAdminStatus = value => ['pending', 'processing', 'completed', 'shipped
 let editingProductId = null;
 let loadedProducts = [];
 let activeEditButton = null;
+let reviewsPage = 0;
+let reviewsLoading = false;
 
 document.addEventListener('DOMContentLoaded', () => {
     (async () => {
@@ -13,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
             await window.refreshAuthStatus();
         }
 
-        const user = getCurrentUser();
+        const user = window.getCurrentUser?.();
 
         if (!user) {
             window.location.href = 'login.html';
@@ -41,10 +43,6 @@ function getApiBaseUrl() {
     }
 
     return '/api/v1';
-}
-
-function getCurrentUser() {
-    return typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
 }
 
 async function fetchApi(path, options = {}) {
@@ -77,30 +75,42 @@ function initializeSidebar() {
     const pageTitle = document.getElementById('pageTitle');
     const addProductBtn = document.getElementById('addProductBtn');
 
-    links.forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            links.forEach(item => item.classList.remove('active'));
-            sections.forEach(section => section.classList.remove('active'));
+    function showSection(sectionId) {
+        const link = Array.from(links).find(item => item.dataset.section === sectionId) || links[0];
+        if (!link) return;
 
-            link.classList.add('active');
-            const sectionId = link.getAttribute('data-section');
-            const section = document.getElementById(sectionId);
-            if (section) {
-                section.classList.add('active');
-            }
-
-            if (pageTitle) {
-                pageTitle.textContent = link.textContent.trim();
-            }
-
-            if (addProductBtn) {
-                addProductBtn.style.display = sectionId === 'admin-products' ? 'block' : 'none';
-            }
-
-            if (sidebar) sidebar.classList.remove('active');
-            if (overlay) overlay.classList.remove('active');
+        sectionId = link.dataset.section;
+        links.forEach(item => {
+            item.classList.toggle('active', item === link);
+            if (item === link) item.setAttribute('aria-current', 'page');
+            else item.removeAttribute('aria-current');
         });
+        sections.forEach(section => section.classList.toggle('active', section.id === sectionId));
+        if (pageTitle) pageTitle.textContent = sectionId === 'admin-overview' ? 'Admin Overview' : link.textContent.trim();
+        if (addProductBtn) addProductBtn.style.display = sectionId === 'admin-products' ? 'block' : 'none';
+        if (sidebar) sidebar.classList.remove('active');
+        if (overlay) overlay.classList.remove('active');
+        if (sectionId === 'admin-reviews' && !reviewsPage && !reviewsLoading) loadReviews();
+    }
+
+    links.forEach(link => {
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            const sectionId = link.dataset.section;
+            if (window.location.hash !== `#${sectionId}`) window.location.hash = sectionId;
+            showSection(sectionId);
+        });
+    });
+
+    const syncSection = () => showSection(window.location.hash.slice(1));
+    window.addEventListener('hashchange', syncSection);
+    syncSection();
+
+    if (addProductBtn) addProductBtn.addEventListener('click', openProductModal);
+    document.getElementById('loadMoreReviews')?.addEventListener('click', () => loadReviews(reviewsPage + 1));
+    document.getElementById('adminReviewsTable')?.addEventListener('click', event => {
+        const button = event.target.closest('[data-delete-review]');
+        if (button) deleteReview(button.dataset.deleteReview, button);
     });
 
     if (toggle && sidebar && overlay) {
@@ -194,38 +204,36 @@ async function loadAdminData() {
     const ordersTable = document.getElementById('adminAllOrders');
     const recentOrdersTable = document.getElementById('adminRecentOrders');
     const customersTable = document.getElementById('adminCustomersTable');
-    const reviewsTable = document.getElementById('adminReviewsTable');
 
-    try {
-        const [productStats, orderStats, products, orders, users] = await Promise.all([
-            fetchApi('/products/stats'),
-            fetchApi('/orders/stats'),
-            fetchApi('/products?limit=100'),
-            fetchApi('/orders?limit=100'),
-            fetchApi('/users?limit=100')
-        ]);
+    const results = await Promise.allSettled([
+        fetchApi('/products/stats'),
+        fetchApi('/orders/stats'),
+        fetchApi('/products?limit=50'),
+        fetchApi('/orders?limit=100'),
+        fetchApi('/users?limit=100')
+    ]);
+    const [productStats, orderStats, products, orders, users] = results.map(result =>
+        result.status === 'fulfilled' ? result.value : null);
+    const failed = results.filter(result => result.status === 'rejected');
+    if (failed.length) showNotification('Some dashboard data could not be loaded.', 'error');
 
-        document.getElementById('adminTotalSales').textContent = `Ksh ${Number(orderStats.data?.totalRevenue || 0).toLocaleString()}`;
-        document.getElementById('adminTotalOrders').textContent = String(orderStats.data?.totalOrders || 0);
-        document.getElementById('adminTotalProducts').textContent = String(productStats.data?.totalProducts || 0);
+    document.getElementById('adminTotalSales').textContent = orderStats ? `Ksh ${Number(orderStats.data?.totalRevenue || 0).toLocaleString()}` : '—';
+    document.getElementById('adminTotalOrders').textContent = orderStats ? String(orderStats.data?.totalOrders || 0) : '—';
+    document.getElementById('adminTotalProducts').textContent = productStats ? String(productStats.data?.totalProducts || 0) : '—';
 
-        const customerUsers = Array.isArray(users.data) ? users.data.filter(item => item.role !== 'admin') : [];
-        document.getElementById('adminNewCustomers').textContent = String(customerUsers.length);
+    const customerUsers = Array.isArray(users?.data) ? users.data.filter(item => item.role !== 'admin') : [];
+    document.getElementById('adminNewCustomers').textContent = users ? String(customerUsers.length) : '—';
+    loadedProducts = Array.isArray(products?.data) ? products.data : [];
+    const orderList = Array.isArray(orders?.data) ? orders.data : [];
+    renderProducts(productsTable, loadedProducts);
+    renderOrders(ordersTable, recentOrdersTable, orderList);
+    renderCustomers(customersTable, customerUsers, orderList);
 
-        const allProducts = Array.isArray(products.data) ? products.data : [];
-        loadedProducts = allProducts;
-
-        renderProducts(productsTable, allProducts);
-        renderOrders(ordersTable, recentOrdersTable, Array.isArray(orders.data) ? orders.data : []);
-        renderCustomers(customersTable, customerUsers, Array.isArray(orders.data) ? orders.data : []);
-        renderReviews(reviewsTable);
-    } catch (error) {
-        console.error('Admin dashboard load error:', error);
-        showNotification(error.message || 'Failed to load admin data.', 'error');
-        renderProducts(productsTable, []);
-        renderOrders(ordersTable, recentOrdersTable, []);
-        renderCustomers(customersTable, [], []);
-        renderReviews(reviewsTable);
+    for (const [available, table, columns] of [
+        [products, productsTable, 6], [orders, ordersTable, 6],
+        [orders, recentOrdersTable, 5], [users, customersTable, 6]
+    ]) {
+        if (!available && table) table.innerHTML = `<tr><td colspan="${columns}">Could not load this data. Refresh to retry.</td></tr>`;
     }
 }
 
@@ -274,10 +282,12 @@ function renderOrders(allOrdersContainer, recentOrdersContainer, orders) {
                     <td>Ksh ${Number(order.total || 0).toLocaleString()}</td>
                     <td><span class="status-badge status-${status}">${status}</span></td>
                     <td>
-                        <select onchange="updateOrderStatus(this, '${orderId}')" style="padding: 5px;" ${orderId ? '' : 'disabled'} aria-label="Update order status">
+                        <select onchange="updateOrderStatus(this, '${orderId}')" data-status="${status}" style="padding: 5px;" ${orderId ? '' : 'disabled'} aria-label="Update order status">
                             <option value="pending" ${status === 'pending' ? 'selected' : ''}>Pending</option>
                             <option value="processing" ${status === 'processing' ? 'selected' : ''}>Processing</option>
+                            <option value="shipped" ${status === 'shipped' ? 'selected' : ''}>Shipped</option>
                             <option value="completed" ${status === 'completed' ? 'selected' : ''}>Completed</option>
+                            <option value="cancelled" ${status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
                         </select>
                     </td>
                 </tr>
@@ -340,14 +350,52 @@ function renderCustomers(container, users, orders) {
     }).join('');
 }
 
-function renderReviews(container) {
-    if (!container) return;
+async function loadReviews(page = 1) {
+    const container = document.getElementById('adminReviewsTable');
+    const moreButton = document.getElementById('loadMoreReviews');
+    if (!container || reviewsLoading) return;
 
-    container.innerHTML = `
-        <tr>
-            <td colspan="5">Review moderation is handled from individual product pages.</td>
-        </tr>
-    `;
+    reviewsLoading = true;
+    if (page === 1) container.innerHTML = '<tr><td colspan="5">Loading reviews...</td></tr>';
+    if (moreButton) moreButton.disabled = true;
+    try {
+        const result = await fetchApi(`/reviews?page=${page}`);
+        const reviews = Array.isArray(result.data) ? result.data : [];
+        if (page === 1) container.innerHTML = '';
+        if (!reviews.length && page === 1) container.innerHTML = '<tr><td colspan="5">No reviews found.</td></tr>';
+        container.insertAdjacentHTML('beforeend', reviews.map(review => {
+            const id = safeAdminId(review._id);
+            return `<tr>
+                <td>${escapeAdminText(review.product?.name || 'Product unavailable')}</td>
+                <td>${escapeAdminText(review.user?.name || 'Customer unavailable')}</td>
+                <td>${Number(review.rating) || 0} / 5</td>
+                <td>${escapeAdminText(review.comment || '')}</td>
+                <td><button class="action-btn btn-delete" type="button" data-delete-review="${id}" ${id ? '' : 'disabled'} aria-label="Delete review"><i class="fas fa-trash"></i></button></td>
+            </tr>`;
+        }).join(''));
+        reviewsPage = page;
+        if (moreButton) moreButton.hidden = page >= (result.pagination?.pages || 0);
+    } catch (error) {
+        if (page === 1) container.innerHTML = '<tr><td colspan="5">Could not load reviews. Open Reviews again to retry.</td></tr>';
+        showNotification(error.message || 'Could not load reviews.', 'error');
+    } finally {
+        reviewsLoading = false;
+        if (moreButton) moreButton.disabled = false;
+    }
+}
+
+async function deleteReview(id, button) {
+    if (!id || !window.confirm('Delete this review?')) return;
+    button.disabled = true;
+    try {
+        await fetchApi(`/reviews/${id}/admin`, { method: 'DELETE' });
+        showNotification('Review deleted successfully.', 'success');
+        reviewsPage = 0;
+        await loadReviews();
+    } catch (error) {
+        showNotification(error.message || 'Could not delete review.', 'error');
+        button.disabled = false;
+    }
 }
 
 function openProductModal() {
@@ -360,7 +408,7 @@ function openProductModal() {
     if (submitButton) submitButton.innerHTML = '<i class="fas fa-plus"></i> Save Product';
 
     const modal = document.getElementById('productModal');
-    if (modal) modal.style.display = 'block';
+    if (modal) modal.style.display = 'flex';
 }
 
 function closeProductModal() {
@@ -403,7 +451,7 @@ function openEditProductModal(productId, triggerButton = null) {
     document.getElementById('productFeatured').checked = Boolean(product.isFeatured);
 
     const modal = document.getElementById('productModal');
-    if (modal) modal.style.display = 'block';
+    if (modal) modal.style.display = 'flex';
 }
 
 async function deleteProduct(productId, triggerButton = null) {
@@ -517,12 +565,29 @@ function getFallbackProductImage() {
 window.onclick = function(event) {
     const modal = document.getElementById('productModal');
     if (event.target === modal) {
-        modal.style.display = 'none';
+        closeProductModal();
     }
 };
 
-function updateOrderStatus(select, orderId) {
-    showNotification(`Order ${orderId} status updated to ${select.value}`, 'success');
+async function updateOrderStatus(select, orderId) {
+    if (!orderId) return;
+    const previousStatus = select.dataset.status;
+    const status = safeAdminStatus(select.value);
+    select.disabled = true;
+    try {
+        await fetchApi(`/orders/${orderId}/status`, {
+            method: 'PUT',
+            body: JSON.stringify({ status })
+        });
+        select.dataset.status = status;
+        showNotification('Order status updated successfully.', 'success');
+        await loadAdminData();
+    } catch (error) {
+        select.value = previousStatus;
+        showNotification(error.message || 'Could not update order status.', 'error');
+    } finally {
+        select.disabled = false;
+    }
 }
 
 function logout() {

@@ -26,6 +26,7 @@ router.delete('/:id', verifyToken, requireCsrfToken, reviewController.deleteRevi
 router.post('/:id/helpful', verifyToken, requireCsrfToken, reviewController.markHelpful);
 
 // Admin routes
+router.get('/', verifyToken, isAdmin, reviewController.getAllReviews);
 router.delete('/:id/admin', verifyToken, requireCsrfToken, isAdmin, reviewController.deleteReviewAdmin);
 
 module.exports = router;

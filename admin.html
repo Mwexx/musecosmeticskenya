@@ -25,6 +25,8 @@
             object-fit: cover;
             border-radius: 5px;
         }
+        #loadMoreReviews[hidden] { display: none; }
+        #productModal .modal-content { max-height: calc(100dvh - 36px); overflow-y: auto; }
     </style>
     <link rel="stylesheet" href="responsive.css">
 </head>
@@ -60,19 +62,19 @@
                 <p style="color: var(--text-light); font-size: 0.9rem;">Administrator</p>
             </div>
             <div class="sidebar-menu">
-                <a href="#" class="sidebar-link active" data-section="admin-overview">
+                <a href="#admin-overview" class="sidebar-link active" data-section="admin-overview">
                     <i class="fas fa-chart-line"></i> Dashboard
                 </a>
-                <a href="#" class="sidebar-link" data-section="admin-products">
+                <a href="#admin-products" class="sidebar-link" data-section="admin-products">
                     <i class="fas fa-box-open"></i> Products
                 </a>
-                <a href="#" class="sidebar-link" data-section="admin-orders">
+                <a href="#admin-orders" class="sidebar-link" data-section="admin-orders">
                     <i class="fas fa-shopping-cart"></i> Orders
                 </a>
-                <a href="#" class="sidebar-link" data-section="admin-customers">
+                <a href="#admin-customers" class="sidebar-link" data-section="admin-customers">
                     <i class="fas fa-users"></i> Customers
                 </a>
-                <a href="#" class="sidebar-link" data-section="admin-reviews">
+                <a href="#admin-reviews" class="sidebar-link" data-section="admin-reviews">
                     <i class="fas fa-star"></i> Reviews
                 </a>
             </div>
@@ -150,7 +152,6 @@
                 <div class="data-table-container">
                     <div class="table-header">
                         <h3>Product Inventory</h3>
-                        <button class="btn btn-primary" onclick="openProductModal()"><i class="fas fa-plus"></i> Add Product</button>
                     </div>
                     <table class="data-table">
                         <thead>
@@ -238,6 +239,7 @@
                             <!-- JS -->
                         </tbody>
                     </table>
+                    <button class="btn btn-primary" id="loadMoreReviews" type="button" hidden>Load more reviews</button>
                 </div>
             </section>
         </main>

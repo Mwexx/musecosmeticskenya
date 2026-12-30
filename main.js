@@ -345,6 +345,7 @@ document.head.appendChild(style);
 
 // ===== Smooth Scroll =====
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    if (anchor.hasAttribute('data-section')) return;
     anchor.addEventListener('click', function (e) {
         const href = this.getAttribute('href');
         if (href !== '#') {

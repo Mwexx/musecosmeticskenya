@@ -2,6 +2,23 @@ const Review = require('../models/Review');
 const Order = require('../models/Order');
 const mongoose = require('mongoose');
 
+// List reviews for the admin dashboard.
+exports.getAllReviews = async (req, res) => {
+    try {
+        const page = Math.min(10000, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
+        const limit = 20;
+        const [reviews, total] = await Promise.all([
+            Review.find().populate('product', 'name').populate('user', 'name')
+                .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit),
+            Review.countDocuments()
+        ]);
+        res.json({ success: true, data: reviews, pagination: { page, pages: Math.ceil(total / limit), total } });
+    } catch (error) {
+        console.error('Get all reviews error:', error);
+        res.status(500).json({ success: false, message: 'Could not load reviews.' });
+    }
+};
+
 // @desc    Get product reviews
 // @route   GET /api/v1/reviews/product/:productId
 // @access  Public
